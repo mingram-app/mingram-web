@@ -7,7 +7,7 @@ type Options = {
 
 const MANIFEST_FILE_NAME = 'site.webmanifest';
 const APPLE_MANIFEST_FILE_NAME = 'site_apple.webmanifest';
-const MANIFEST_ICON_SIZES = [192, 512];
+const MANIFEST_ICON_SIZES = [72, 96, 128, 144, 192, 256, 384, 512];
 
 export default function buildWebManifestPlugin({ id, isProductionApp }: Options): Plugin {
   const devSuffix = isProductionApp ? '' : '-dev';
@@ -51,7 +51,8 @@ function buildManifest(id: string | undefined, isProductionApp: boolean, icons: 
   return JSON.stringify({
     id,
     name,
-    short_name: name,
+    short_name: isProductionApp ? 'Mingram' : 'Mingram Beta',
+    lang: 'zh-CN',
     description: 'Mingram is an unofficial client built on the Telegram API and is not affiliated with Telegram.',
     start_url: './',
     icons,
@@ -66,7 +67,7 @@ function buildManifest(id: string | undefined, isProductionApp: boolean, icons: 
         files: [{ name: 'files', accept: '*/*' }],
       },
     },
-    theme_color: '#ffffff',
+    theme_color: '#6d4aff',
     background_color: '#ffffff',
     display: 'standalone',
   }, undefined, 2);

@@ -7,11 +7,13 @@ type BrandingStrings = Partial<Record<LangKey, string>>;
 const BRANDING_EN: BrandingStrings = {
   AuthTitle: 'Mingram',
   LoginQRTitle: 'Log in to Mingram by QR Code',
+  UpdateTelegram: 'New version available — tap to refresh',
 };
 
 const BRANDING_ZH: BrandingStrings = {
   AuthTitle: 'Mingram 命格',
   LoginQRTitle: '用二维码登录 Mingram',
+  UpdateTelegram: '有新版本，点击刷新',
 };
 
 export const MINGRAM_DISCLAIMER_EN = 'Mingram is an unofficial client built on the Telegram API '
