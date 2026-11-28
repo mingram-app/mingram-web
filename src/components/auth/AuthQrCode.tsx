@@ -10,8 +10,8 @@ import { disableStrict, enableStrict } from '../../lib/fasterdom/stricterdom';
 import { selectSharedSettings } from '../../global/selectors/sharedState';
 import buildClassName from '../../util/buildClassName';
 import { loadAndChangeLanguage } from '../../util/localization';
+import { getMingramDisclaimer } from '../../util/localization/branding';
 import { createStyledQrCode } from '../../util/qrCode/buildStyledQrCode';
-import { LOCAL_TGS_URLS } from '../common/helpers/animatedAssets';
 import { navigateBack } from './helpers/backNavigation';
 import { getSuggestedLanguage } from './helpers/getSuggestedLanguage';
 
@@ -23,9 +23,10 @@ import useLastCallback from '../../hooks/useLastCallback';
 import useMediaTransitionDeprecated from '../../hooks/useMediaTransitionDeprecated';
 import useMultiaccountInfo from '../../hooks/useMultiaccountInfo';
 
-import AnimatedIcon from '../common/AnimatedIcon';
 import Button from '../ui/Button';
 import Loading from '../ui/Loading';
+
+import mingramLogoPath from '../../assets/telegram-logo.svg';
 
 type StateProps = {
   auth: GlobalState['auth'];
@@ -35,7 +36,6 @@ type StateProps = {
 
 const DATA_PREFIX = 'tg://login?token=';
 const QR_SIZE = 280;
-const QR_PLANE_SIZE = 54;
 const QR_IMAGE_SIZE_RATIO = 0.4;
 const QR_CODE_MUTATION_DURATION = 50; // The library is asynchronous and we need to wait for its mutation code
 
@@ -66,6 +66,7 @@ const AuthCode = ({
 
   const { result: qrCode } = useAsync(() => createStyledQrCode({
     size: QR_SIZE,
+    image: mingramLogoPath,
     imageSize: QR_IMAGE_SIZE_RATIO,
   }), []);
 
@@ -157,13 +158,6 @@ const AuthCode = ({
               ref={qrCodeRef}
               style={`width: ${QR_SIZE}px; height: ${QR_SIZE}px`}
             />
-            <AnimatedIcon
-              tgsUrl={LOCAL_TGS_URLS.QrPlane}
-              size={QR_PLANE_SIZE}
-              className="qr-plane"
-              nonInteractive
-              noLoop={false}
-            />
           </div>
           {!isQrMounted && <div className="qr-loading"><Loading /></div>}
         </div>
@@ -188,6 +182,7 @@ const AuthCode = ({
             {continueText}
           </Button>
         )}
+        <p className="auth-disclaimer">{getMingramDisclaimer(lang.rawCode)}</p>
       </div>
     </div>
   );

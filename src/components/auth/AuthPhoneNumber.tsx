@@ -11,6 +11,7 @@ import { IS_SAFARI, IS_TOUCH_ENV } from '../../util/browser/windowEnvironment';
 import { preloadImage } from '../../util/files';
 import preloadFonts from '../../util/fonts';
 import { loadAndChangeLanguage } from '../../util/localization';
+import { getMingramDisclaimer } from '../../util/localization/branding';
 import { getAccountSlotUrl } from '../../util/multiaccount';
 import { formatPhoneNumber, getCountryCodeByIso, getCountryFromPhoneNumber } from '../../util/phoneNumber';
 import { navigateBack } from './helpers/backNavigation';
@@ -322,6 +323,7 @@ const AuthPhoneNumber = ({
             </Button>
           )}
         </form>
+        <p className="auth-disclaimer">{getMingramDisclaimer(lang.rawCode)}</p>
       </div>
     </div>
   );

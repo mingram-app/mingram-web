@@ -144,7 +144,7 @@
     "lowlight": "^3.3.0",
     "mediabunny": "1.62.0",
     "music-metadata": "^12.1.1",
-    "opus-recorder": "github:Ajaxy/opus-recorder#116830a94120baad5ac60ac060c2ecd032b6107b",
+    "opus-recorder": "git+https://github.com/Ajaxy/opus-recorder.git#116830a94120baad5ac60ac060c2ecd032b6107b",
     "parse5": "8.0.0",
     "qr-code-styling": "^1.9.2",
     "quickjs-emscripten-core": "0.32.0",

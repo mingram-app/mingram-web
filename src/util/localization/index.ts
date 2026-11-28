@@ -37,6 +37,7 @@ import { initialEstablishmentPromise, isCurrentTabMaster } from '../establishMul
 import { mapValues, omit, unique } from '../iteratees';
 import { replaceInStringsWithTeact } from '../replaceWithTeact';
 import { fastRaf } from '../schedulers';
+import { getBrandingString } from './branding';
 import { resetDateFormatCache } from './dateFormat';
 
 import Deferred from '../Deferred';
@@ -483,6 +484,9 @@ function getIntlLocale(languageInfo = language) {
 }
 
 function getString(langKey: LangKey, count: number) {
+  const brandingString = getBrandingString(langKey, language?.langCode);
+  if (brandingString !== undefined) return brandingString;
+
   const shouldForceFallback = FORCE_FALLBACK_LANG && language?.langCode === FALLBACK_LANG_CODE;
   let langPackStringValue = !shouldForceFallback ? langPack?.strings[langKey] : undefined;
   if (langPackStringValue && isDeletedLangString(langPackStringValue)) langPackStringValue = undefined;

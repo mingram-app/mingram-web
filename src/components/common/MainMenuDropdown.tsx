@@ -13,6 +13,7 @@ import {
 import { selectTabState } from '../../global/selectors';
 import { IS_VIEW_TRANSITION_SUPPORTED } from '../../util/browser/windowEnvironment';
 import buildClassName from '../../util/buildClassName';
+import { getMingramDisclaimer } from '../../util/localization/branding';
 
 import useFlag from '../../hooks/useFlag';
 import useLang from '../../hooks/useLang';
@@ -146,7 +147,7 @@ const LeftSideMenuDropdown = ({
         onBotMenuOpened={markBotMenuOpen}
         onBotMenuClosed={unmarkBotMenuOpen}
         onSwitchAccount={handleSwitchAccount}
-        footer={`${APP_NAME} ${versionString}`}
+        footer={`${APP_NAME} ${versionString} · ${getMingramDisclaimer(lang.rawCode)}`}
       />
     </DropdownMenu>
   );

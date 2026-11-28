@@ -1,3 +1,24 @@
+# Mingram（命格）Web
+
+Mingram 是基于 Telegram API 的非官方客户端，与 Telegram 官方无关联。
+Mingram is an unofficial client built on the Telegram API and is not affiliated with Telegram.
+
+This repository is a fork of [Telegram Web A](https://github.com/Ajaxy/telegram-tt), released under the GNU GPL v3 (see `LICENSE`). The source code of every deployed version is published here.
+
+## Deploying to Cloudflare Pages
+
+- Build command: `npm run build:production`
+- Build output directory: `dist`
+- Environment variables (set them in Cloudflare, never commit them): `NODE_VERSION=24`, `TELEGRAM_API_ID`, `TELEGRAM_API_HASH`, `BASE_URL=https://web.mingram.app/`
+
+## Principles
+
+- No "ghost mode": read receipts, online status and typing indicators behave exactly as in the official client
+- Official sponsored messages are kept
+- Chat content is never stored by Mingram and never used to train AI models
+
+---
+
 # Telegram Web A
 
 This project won the first prize 🥇 at [Telegram Lightweight Client Contest](https://contest.com/javascript-web-3) and now is an official Telegram client available to anyone at [web.telegram.org/a](https://web.telegram.org/a).

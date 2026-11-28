@@ -29,6 +29,7 @@ import { selectPremiumLimit } from '../../../global/selectors/limits';
 import { selectSharedSettings } from '../../../global/selectors/sharedState';
 import { IS_MULTIACCOUNT_SUPPORTED, IS_TAURI } from '../../../util/browser/globalEnvironment';
 import { getPromptInstall } from '../../../util/installPrompt';
+import { getMingramAboutLabel, MINGRAM_ABOUT_URL } from '../../../util/localization/branding';
 import { switchPermanentWebVersion } from '../../../util/permanentWebVersion';
 import { getSystemTheme } from '../../../util/systemTheme';
 
@@ -267,6 +268,12 @@ const LeftSideMenuItems = ({
               <Toggle value={animationLevelValue} />
             </MenuItem>
             <MenuSeparator />
+            <MenuItem
+              icon="info"
+              href={MINGRAM_ABOUT_URL}
+            >
+              {getMingramAboutLabel(lang.rawCode)}
+            </MenuItem>
             <MenuItem
               icon="help"
               onClick={handleOpenTipsChat}
