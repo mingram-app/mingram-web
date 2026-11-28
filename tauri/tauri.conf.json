@@ -14,7 +14,9 @@
   "plugins": {
     "deep-link": {
       "desktop": {
-        "schemes": ["tg"]
+        "schemes": [
+          "tg"
+        ]
       }
     }
   },
@@ -22,7 +24,7 @@
     "active": true,
     "createUpdaterArtifacts": false,
     "category": "SocialNetworking",
-    "copyright": "Telegram Air",
+    "copyright": "Mingram",
     "externalBin": [],
     "icon": [
       "icons/32x32.png",
@@ -40,7 +42,7 @@
       "signingIdentity": null
     },
     "resources": [],
-    "shortDescription": "",
+    "shortDescription": "Mingram 命格 — unofficial Telegram client",
     "targets": [
       "app",
       "nsis",
@@ -49,10 +51,15 @@
     "windows": {
       "digestAlgorithm": "sha256",
       "nsis": {
-        "installerIcon": "icons/icon.ico"
+        "installerIcon": "icons/icon.ico",
+        "languages": [
+          "SimpChinese",
+          "English"
+        ],
+        "displayLanguageSelector": false
       }
     }
   },
-  "identifier": "org.telegram.TelegramAirBeta",
-  "productName": "Telegram Air"
+  "identifier": "app.mingram.desktop",
+  "productName": "Mingram"
 }
