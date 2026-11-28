@@ -37,3 +37,7 @@ export function getMingramAboutLabel(langCode?: string) {
 export function getMingramDisclaimer(langCode?: string) {
   return isChineseLangCode(langCode) ? MINGRAM_DISCLAIMER_ZH : MINGRAM_DISCLAIMER_EN;
 }
+
+export function getMingramPinMenuLabel(langCode?: string) {
+  return isChineseLangCode(langCode) ? '置顶命理师和群管' : 'Pin Mingram bots';
+}

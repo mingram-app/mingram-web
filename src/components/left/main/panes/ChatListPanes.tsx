@@ -22,6 +22,7 @@ import {
 import AudioPlayer from '../../../middle/panes/AudioPlayer';
 import FrozenAccountPane from './FrozenAccountPane';
 import GiftAuctionPane from './GiftAuctionPane';
+import MingramBotsPane from './MingramBotsPane';
 import SuggestionPane from './SuggestionPane';
 import UnconfirmedSessionPane from './UnconfirmedSessionPane';
 
@@ -57,6 +58,7 @@ const ChatListPanes = ({
   const [getUnconfirmedSessionState, setUnconfirmedSessionState] = useSignal<PaneState>(FALLBACK_PANE_STATE);
   const [getGiftAuctionState, setGiftAuctionState] = useSignal<PaneState>(FALLBACK_PANE_STATE);
   const [getSuggestionState, setSuggestionState] = useSignal<PaneState>(FALLBACK_PANE_STATE);
+  const [getMingramBotsState, setMingramBotsState] = useSignal<PaneState>(FALLBACK_PANE_STATE);
 
   const ref = useRef<HTMLDivElement>();
   const [visualTokenRef, invalidateVisualToken] = useCacheBusterRef();
@@ -91,6 +93,7 @@ const ChatListPanes = ({
       getUnconfirmedSessionState(),
       getGiftAuctionState(),
       getSuggestionState(),
+      getMingramBotsState(),
     ];
 
     const totalHeight = stateArray.reduce((acc, state) => acc + state.height, 0);
@@ -119,6 +122,7 @@ const ChatListPanes = ({
     });
   }, [
     getPlayerState, getFrozenAccountState, getUnconfirmedSessionState, getGiftAuctionState, getSuggestionState,
+    getMingramBotsState,
   ]);
 
   return (
@@ -159,6 +163,7 @@ const ChatListPanes = ({
           />
         </>
       )}
+      <MingramBotsPane onPaneStateChange={setMingramBotsState} />
     </div>
   );
 };

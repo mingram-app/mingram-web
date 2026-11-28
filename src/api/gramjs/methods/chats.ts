@@ -1222,9 +1222,11 @@ export async function editChatPhoto({
 export async function toggleChatPinned({
   chat,
   shouldBePinned,
+  shouldIgnoreErrors,
 }: {
   chat: ApiChat;
   shouldBePinned: boolean;
+  shouldIgnoreErrors?: boolean;
 }) {
   const { id, accessHash } = chat;
 
@@ -1235,7 +1237,7 @@ export async function toggleChatPinned({
   const isActionSuccessful = await invokeRequest(new GramJs.messages.ToggleDialogPin({
     peer: dialogPeer,
     pinned: shouldBePinned || undefined,
-  }));
+  }), { shouldIgnoreErrors });
 
   if (isActionSuccessful) {
     sendApiUpdate({
@@ -1244,6 +1246,8 @@ export async function toggleChatPinned({
       isPinned: shouldBePinned,
     });
   }
+
+  return isActionSuccessful;
 }
 
 export async function toggleSavedDialogPinned({

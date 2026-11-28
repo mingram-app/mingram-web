@@ -1,0 +1,72 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+
+  padding: 0.375rem;
+
+  cursor: default;
+
+  &:hover {
+    background-color: var(--color-background);
+  }
+}
+
+.card,
+.collapsedRow {
+  cursor: var(--custom-cursor, pointer);
+
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+
+  padding: 0.375rem 0.5rem;
+  border-radius: var(--border-radius-default);
+
+  &:hover {
+    background-color: var(--color-chat-hover);
+  }
+}
+
+.text {
+  overflow: hidden;
+  flex: 1;
+  min-width: 0;
+}
+
+.title,
+.subtitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.title {
+  font-size: 0.9375rem;
+  font-weight: var(--font-weight-semibold);
+}
+
+.subtitle {
+  font-size: 0.8125rem;
+  color: var(--color-text-secondary);
+}
+
+.action {
+  flex-shrink: 0;
+  width: auto;
+  padding-inline: 0.75rem;
+}
+
+.toggleIcon {
+  flex-shrink: 0;
+
+  padding: 0.25rem;
+  border-radius: 50%;
+
+  font-size: 1.25rem;
+  color: var(--color-text-secondary);
+
+  &:hover {
+    background-color: var(--color-interactive-element-hover);
+  }
+}
