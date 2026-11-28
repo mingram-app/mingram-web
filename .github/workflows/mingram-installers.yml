@@ -84,3 +84,27 @@ jobs:
         with:
           name: Mingram-windows
           path: out/Mingram-Setup.exe
+
+  release:
+    name: Publish downloads
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          TAG="${VERSION_NAME}"
+          case "$TAG" in app-v*) ;; *) TAG="app-v${TAG}" ;; esac
+          gh release create "$TAG" out/Mingram.apk out/Mingram-Setup.exe \
+            --target "$GITHUB_SHA" --latest \
+            --title "Mingram ${TAG#app-v}" \
+            --notes "Mingram 命格 安装包：Mingram.apk（安卓）、Mingram-Setup.exe（Windows）。Mingram 是基于 Telegram API 的非官方客户端，与 Telegram 官方无关联。"
