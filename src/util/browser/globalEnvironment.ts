@@ -6,7 +6,10 @@ declare const globalThis: ServiceWorkerGlobalScope & WorkerGlobalScope & SharedW
 export const IS_SERVICE_WORKER = 'ServiceWorkerGlobalScope' in globalThis
   && globalThis instanceof ServiceWorkerGlobalScope;
 
-export const IS_MULTIACCOUNT_SUPPORTED = 'SharedWorker' in globalThis;
+export const IS_SHARED_WORKER_SUPPORTED = 'SharedWorker' in globalThis;
+// Account slots live in `localStorage`, so pages can switch accounts without `SharedWorker` (Android WebView lacks it).
+// Only cross-account settings sync and web login handoff need the shared worker
+export const IS_MULTIACCOUNT_SUPPORTED = IS_SHARED_WORKER_SUPPORTED || 'document' in globalThis;
 export const IS_INTL_LIST_FORMAT_SUPPORTED = 'ListFormat' in Intl;
 export const IS_BAD_URL_PARSER = new URL('tg://host').host !== 'host';
 

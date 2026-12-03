@@ -1,6 +1,7 @@
 import { getActions, getGlobal } from '../../global';
 
 import type { ApiChat } from '../../api/types';
+import { MAIN_THREAD_ID } from '../../api/types';
 
 import { fetchChatByUsername } from '../../global/actions/api/chats';
 import { selectUser } from '../../global/selectors';
@@ -56,7 +57,8 @@ export async function authorizeMingram(userId: string) {
   const bot = chat && selectUser(getGlobal(), chat.id);
   if (!bot) return undefined;
 
-  const result = await callApi('requestSimpleWebView', { bot, url: MINGRAM_PANEL_URL });
+  // Simple web views get no `initData` for arbitrary URLs; a regular web view in the bot chat is signed
+  const result = await callApi('requestWebView', { peer: bot, bot, url: MINGRAM_PANEL_URL });
   if (!result?.url) return undefined;
 
   const initData = new URLSearchParams(new URL(result.url).hash.slice(1)).get('tgWebAppData');
@@ -132,8 +134,10 @@ export async function openMingramBotApp(kind: MingramBotKind, title: string, tab
   if (!chat) return;
 
   const url = `${MINGRAM_PANEL_URL}?view=${view}${tab ? `&tab=${tab}` : ''}${section ? `&sec=${section}` : ''}`;
-  getActions().requestSimpleWebView({
+  getActions().requestWebView({
     botId: chat.id,
+    peerId: chat.id,
+    threadId: MAIN_THREAD_ID,
     url,
     buttonText: title,
     theme: extractCurrentThemeParams(),

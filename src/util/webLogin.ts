@@ -3,7 +3,7 @@ import { getActions, getGlobal } from '../global';
 import { getCurrentMaxAccountCount, getCurrentProdAccountCount } from '../global/helpers/misc';
 import { selectTabState } from '../global/selectors';
 import { callApi } from '../api/gramjs';
-import { IS_MULTIACCOUNT_SUPPORTED } from './browser/globalEnvironment';
+import { IS_SHARED_WORKER_SUPPORTED } from './browser/globalEnvironment';
 import { processDeepLink } from './deeplink';
 import { getCurrentTabId } from './establishMultitabRole';
 import {
@@ -18,7 +18,7 @@ import { handoffWebLogin } from './webLoginHandoff';
 export async function resolveWebLogin() {
   const request = getPendingWebLogin()!;
   const accounts = getAccountsInfo();
-  if (!IS_MULTIACCOUNT_SUPPORTED) {
+  if (!IS_SHARED_WORKER_SUPPORTED) {
     const session = loadSlotSession(1);
     if (session?.userId) accounts[1] = { userId: session.userId, isTest: session.isTest };
   }
@@ -34,7 +34,7 @@ export async function resolveWebLogin() {
     while (loadSlotSession(slot)) slot += 1;
   }
   if (slot === (ACCOUNT_SLOT || 1)) return true;
-  if (!IS_MULTIACCOUNT_SUPPORTED || !await handoffWebLogin(getAccountSlotUrl(slot, !matchingSlot, request.isTest))) {
+  if (!IS_SHARED_WORKER_SUPPORTED || !await handoffWebLogin(getAccountSlotUrl(slot, !matchingSlot, request.isTest))) {
     rejectWebLogin();
     return true;
   }
