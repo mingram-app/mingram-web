@@ -41,6 +41,7 @@ type FeedEntry = {
   chat: ApiChat;
   message?: ApiMessage;
   username?: string;
+  isOfficial?: boolean;
 };
 
 // Posts mentioning gambling, adult content or scams are never shown in recommendations
@@ -64,25 +65,27 @@ const CACHE_TTL = 10 * 60 * 1000;
 
 async function loadRecommended(): Promise<FeedEntry[]> {
   if (recommendedCache && Date.now() - recommendedAt < CACHE_TTL) return recommendedCache;
-  const usernames = (await fetchFeedChannels()).slice(0, MAX_RECOMMENDED);
-  const entries: (FeedEntry | undefined)[] = new Array(usernames.length);
+  const channels = (await fetchFeedChannels()).slice(0, MAX_RECOMMENDED);
+  const entries: (FeedEntry | undefined)[] = new Array(channels.length);
 
   let cursor = 0;
   async function worker() {
-    while (cursor < usernames.length) {
+    while (cursor < channels.length) {
       const index = cursor++;
-      entries[index] = await loadOne(usernames[index]).catch(() => undefined);
+      entries[index] = await loadOne(channels[index].username, channels[index].isOfficial).catch(() => undefined);
     }
   }
 
-  async function loadOne(username: string) {
+  async function loadOne(username: string, isOfficial?: boolean) {
     const chat = await fetchChatByUsername(getGlobal(), username);
     if (!chat || !isChatChannel(chat)) return undefined;
     const result = await callApi('fetchMessages', { chat, threadId: MAIN_THREAD_ID, limit: RECENT_MESSAGES_LIMIT });
     const message = result?.messages
       .filter((m) => !m.content.action && !BLOCKED_TEXT.test(m.content.text?.text || ''))
       .pop();
-    return { chat, message, username };
+    return {
+      chat, message, username, isOfficial,
+    };
   }
 
   await Promise.all(Array.from({ length: LOAD_CONCURRENCY }, worker));
@@ -138,7 +141,7 @@ const FeedItem = ({ entry, isZh }: { entry: FeedEntry; isZh: boolean }) => {
           <Avatar peer={chat} size="micro" className={styles.avatar} />
           <span className={styles.title}>{chat.title}</span>
           <span className={styles.time}>{formatAgo(message?.date, isZh)}</span>
-          {entry.username && (
+          {entry.username && !entry.isOfficial && (
             <button type="button" className={styles.report} onClick={handleReport} title={isZh ? '举报' : 'Report'}>
               {isZh ? '举报' : 'Report'}
             </button>

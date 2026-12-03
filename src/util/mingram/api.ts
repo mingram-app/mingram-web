@@ -75,10 +75,10 @@ export function reportMingramOpen() {
 }
 
 // Usernames of recommended public channels; their posts are then read with the user's own Telegram session
-export async function fetchFeedChannels(): Promise<string[]> {
+export async function fetchFeedChannels(): Promise<{ username: string; isOfficial?: boolean }[]> {
   const response = await fetch(`${MINGRAM_API_URL}/api/feed/channels`);
-  const result = await response.json() as { list?: { u: string }[] };
-  return (result.list || []).map((item) => item.u);
+  const result = await response.json() as { list?: { u: string; pin?: number }[] };
+  return (result.list || []).map((item) => ({ username: item.u, isOfficial: item.pin ? true : undefined }));
 }
 
 export function reportFeedChannel(username: string, reason: string) {
