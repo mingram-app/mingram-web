@@ -34,6 +34,7 @@ import useSyncEffectWithPrevDeps from '../../hooks/useSyncEffectWithPrevDeps';
 import Transition from '../ui/Transition';
 import ArchivedChats from './ArchivedChats.async';
 import LeftMain from './main/LeftMain';
+import MingramHub from './mingram/MingramHub';
 import NewChat from './newChat/NewChat.async';
 import Settings from './settings/Settings.async';
 
@@ -78,6 +79,8 @@ enum ContentType {
   NewGroup,
 
   NewChannel,
+
+  Mingram,
 }
 
 const RENDER_COUNT = Object.keys(ContentType).length / 2;
@@ -143,6 +146,9 @@ function LeftColumn({
     case LeftColumnContent.NewGroupStep1:
     case LeftColumnContent.NewGroupStep2:
       contentType = ContentType.NewGroup;
+      break;
+    case LeftColumnContent.Mingram:
+      contentType = ContentType.Mingram;
       break;
   }
 
@@ -570,6 +576,8 @@ function LeftColumn({
             onReset={handleReset}
           />
         );
+      case ContentType.Mingram:
+        return <MingramHub isActive={isActive} onReset={handleReset} />;
       default:
         return (
           <LeftMain

@@ -26,7 +26,8 @@ const HOUR = 36e5;
 const FORTUNE_TIMEZONE_OFFSET = 8 * HOUR;
 
 export type MingramWebEvent = 'card_bazi' | 'card_group' | 'card_group_add'
-  | 'pin_shown' | 'pin_yes' | 'pin_no' | 'fortune_auth';
+  | 'pin_shown' | 'pin_yes' | 'pin_no' | 'fortune_auth'
+  | 'hub_bazi' | 'hub_fortune' | 'hub_fortune_vip' | 'hub_console' | 'hub_settings' | 'hub_recall' | 'hub_add_group';
 
 // Sends an anonymous counter: only the event name, no account data
 export function reportMingramEvent(ev: MingramWebEvent | `acct_${string}`) {
@@ -125,12 +126,12 @@ export async function pinMingramBots() {
 }
 
 /** Opens the bot's Mini App inside Mingram. Telegram asks once whether to trust the bot, as for any Mini App */
-export async function openMingramBotApp(kind: MingramBotKind, title: string, tab?: string) {
+export async function openMingramBotApp(kind: MingramBotKind, title: string, tab?: string, section?: string) {
   const { username, view } = MINGRAM_BOTS[kind];
   const chat = await fetchBotChat(username);
   if (!chat) return;
 
-  const url = `${MINGRAM_PANEL_URL}?view=${view}${tab ? `&tab=${tab}` : ''}`;
+  const url = `${MINGRAM_PANEL_URL}?view=${view}${tab ? `&tab=${tab}` : ''}${section ? `&sec=${section}` : ''}`;
   getActions().requestSimpleWebView({
     botId: chat.id,
     url,

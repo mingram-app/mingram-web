@@ -312,3 +312,8 @@
     }
   }
 }
+
+// Room for the Mingram mobile bottom navigation
+body.has-mingram-nav #LeftColumn {
+  padding-bottom: calc(3.5rem + env(safe-area-inset-bottom));
+}

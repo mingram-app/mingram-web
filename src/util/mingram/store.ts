@@ -5,6 +5,8 @@ export type MingramAccountState = {
   // `yes` / `no` once the pin consent is answered; `no` is never asked again
   pinAnswer?: 'yes' | 'no';
   areBotCardsCollapsed?: boolean;
+  // Set by the Mingram membership check; members get unlimited keyword alerts
+  isMember?: boolean;
   // Session token for api.mingram.app, issued after the user authorizes the fortune teaser
   apiToken?: string;
   fortune?: {
