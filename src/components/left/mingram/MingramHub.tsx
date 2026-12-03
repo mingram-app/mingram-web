@@ -95,6 +95,8 @@ const STRINGS_ZH = {
   title: '命格',
   tabHub: '命格',
   tabKeywords: '关键词',
+  signInNote: '🔐 打开命格面板时，会用你的 Telegram 账号登录命格服务'
+    + '（只记录 Telegram ID、名字和用户名，用来解锁会员功能和统计使用人数），不会读取你的聊天内容。',
   feedTitle: '📰 频道动态',
   feedHint: '推荐频道和你加入的频道最新内容，一眼看完',
   fortuneTitle: '📖 命理师',
@@ -134,6 +136,9 @@ const STRINGS_EN: typeof STRINGS_ZH = {
   title: 'Mingram',
   tabHub: 'Mingram',
   tabKeywords: 'Keywords',
+  signInNote: '🔐 Opening this panel signs you in to Mingram services with your Telegram account. '
+    + 'We keep only your Telegram ID, name and username, to unlock member features and count users. '
+    + 'Your chats are never read.',
   feedTitle: '📰 Channel feed',
   feedHint: 'Latest posts from recommended and joined channels',
   fortuneTitle: '📖 Fortune Master',
@@ -296,6 +301,7 @@ const MingramHub = ({ isActive, currentUserId, onReset }: OwnProps & StateProps)
   function renderHub() {
     return (
       <>
+        <p className={buildClassName(styles.cardHint, styles.signInNote)}>{strings.signInNote}</p>
         <button type="button" className={buildClassName(styles.card, styles.feedCard)} onClick={handleOpenFeed}>
           <div className={styles.cardTitle}>{strings.feedTitle}</div>
           <div className={styles.cardHint}>{strings.feedHint}</div>
