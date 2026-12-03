@@ -45,11 +45,14 @@ jobs:
           gradle assembleRelease --no-daemon
           mkdir -p ../out
           cp app/build/outputs/apk/release/app-release.apk ../out/Mingram.apk
+          sha256sum ../out/Mingram.apk | cut -d' ' -f1 > ../out/Mingram.apk.sha256
 
       - uses: actions/upload-artifact@v4
         with:
           name: Mingram-android
-          path: out/Mingram.apk
+          path: |
+            out/Mingram.apk
+            out/Mingram.apk.sha256
 
   windows:
     name: Windows installer
@@ -71,19 +74,25 @@ jobs:
         env:
           BASE_URL: ${{ env.MINGRAM_URL }}
           APP_TITLE: Mingram 命格
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: |
           VERSION="${VERSION_NAME#app-v}"
+          # Signed updater artifacts let installed apps update themselves; skip them when the key isn't configured
+          UPDATER=false
+          if [ -n "$TAURI_SIGNING_PRIVATE_KEY" ]; then UPDATER=true; fi
           cd tauri
           tauri build --bundles nsis \
-            -c "{\"version\":\"$VERSION\",\"build\":{\"frontendDist\":\"$BASE_URL\",\"devUrl\":null}}"
+            -c "{\"version\":\"$VERSION\",\"build\":{\"frontendDist\":\"$BASE_URL\",\"devUrl\":null},\"bundle\":{\"createUpdaterArtifacts\":$UPDATER}}"
           cd ..
           mkdir -p out
           cp tauri/target/release/bundle/nsis/*.exe out/Mingram-Setup.exe
+          if [ "$UPDATER" = true ]; then cp tauri/target/release/bundle/nsis/*.exe.sig out/Mingram-Setup.exe.sig; fi
 
       - uses: actions/upload-artifact@v4
         with:
           name: Mingram-windows
-          path: out/Mingram-Setup.exe
+          path: out/Mingram-Setup.exe*
 
   release:
     name: Publish downloads
@@ -104,7 +113,16 @@ jobs:
         run: |
           TAG="${VERSION_NAME}"
           case "$TAG" in app-v*) ;; *) TAG="app-v${TAG}" ;; esac
-          gh release create "$TAG" out/Mingram.apk out/Mingram-Setup.exe \
+          BASE="https://github.com/${GH_REPO}/releases/download/${TAG}"
+          # `latest.json` drives the in-app updates: Tauri reads `platforms`, the Android app reads `android`
+          jq -n --arg v "${TAG#app-v}" --arg date "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --arg base "$BASE" \
+            --argjson code "${{ github.run_number }}" --arg sha "$(cat out/Mingram.apk.sha256)" \
+            --arg sig "$(cat out/Mingram-Setup.exe.sig 2>/dev/null)" \
+            '{version: $v, notes: "Mingram \($v)", pub_date: $date,
+              android: {version: $v, versionCode: $code, url: "\($base)/Mingram.apk", sha256: $sha}}
+             + (if $sig == "" then {} else {platforms: {"windows-x86_64": {signature: $sig, url: "\($base)/Mingram-Setup.exe"}}} end)' \
+            > out/latest.json
+          gh release create "$TAG" out/Mingram.apk out/Mingram-Setup.exe out/latest.json \
             --target "$GITHUB_SHA" --latest \
             --title "Mingram ${TAG#app-v}" \
             --notes "Mingram 命格 安装包：Mingram.apk（安卓）、Mingram-Setup.exe（Windows）。Mingram 是基于 Telegram API 的非官方客户端，与 Telegram 官方无关联。"

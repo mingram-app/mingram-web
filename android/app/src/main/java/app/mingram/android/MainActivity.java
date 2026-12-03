@@ -51,7 +51,7 @@ public class MainActivity extends Activity {
         offlineView.setText(R.string.offline);
         offlineView.setGravity(Gravity.CENTER);
         offlineView.setPadding(48, 48, 48, 48);
-        offlineView.setTextColor(Color.parseColor("#6D4AFF"));
+        offlineView.setTextColor(Color.parseColor("#A8692E"));
         offlineView.setBackgroundColor(Color.WHITE);
         offlineView.setVisibility(View.GONE);
         offlineView.setOnClickListener(v -> {
@@ -115,6 +115,8 @@ public class MainActivity extends Activity {
         if (savedInstanceState == null || webView.restoreState(savedInstanceState) == null) {
             webView.loadUrl(resolveStartUrl(getIntent()));
         }
+
+        if (savedInstanceState == null) new Updater(this).checkInBackground();
     }
 
     @Override

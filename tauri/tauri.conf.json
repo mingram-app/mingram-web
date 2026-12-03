@@ -18,6 +18,15 @@
           "tg"
         ]
       }
+    },
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEMwMjNDMjI4NTMxMERFMUIKUldRYjNoQlRLTUlqd0x3Vy9haG1ITGNTY1JNNVlOUlpBQTgvZFFuRklNbDJwaGlxYjI0STJxc0YK",
+      "endpoints": [
+        "https://github.com/mingram-app/mingram-web/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
     }
   },
   "bundle": {
