@@ -12,7 +12,7 @@ import { getMessageSummaryText } from '../../../global/helpers/messageSummary';
 import { selectChatLastMessage } from '../../../global/selectors';
 import buildClassName from '../../../util/buildClassName';
 import { isChineseLangCode } from '../../../util/localization/branding';
-import { fetchFeedChannels } from '../../../util/mingram/api';
+import { fetchFeedChannels, reportFeedChannel } from '../../../util/mingram/api';
 import { getServerTime } from '../../../util/serverTime';
 import { callApi } from '../../../api/gramjs';
 
@@ -40,7 +40,12 @@ type OwnProps = {
 type FeedEntry = {
   chat: ApiChat;
   message?: ApiMessage;
+  username?: string;
 };
+
+// Posts mentioning gambling, adult content or scams are never shown in recommendations
+const BLOCKED_TEXT = new RegExp('色情|成人|约炮|裸聊|福利姬|萝莉|援交|博彩|赌场|赌博|百家乐|彩票计划|时时彩|菠菜|下注|开户送|'
+  + '诈骗|洗钱|跑分|代收|代付|料子|黑u|卡料|四件套|实名卡|枪支|毒品|冰毒|大麻|代孕|porn|nsfw|casino|betting', 'i');
 
 // Resolving usernames is rate limited by Telegram, so the list stays short
 const MAX_RECOMMENDED = 20;
@@ -74,8 +79,10 @@ async function loadRecommended(): Promise<FeedEntry[]> {
     const chat = await fetchChatByUsername(getGlobal(), username);
     if (!chat || !isChatChannel(chat)) return undefined;
     const result = await callApi('fetchMessages', { chat, threadId: MAIN_THREAD_ID, limit: RECENT_MESSAGES_LIMIT });
-    const message = result?.messages.filter((m) => !m.content.action).pop();
-    return { chat, message };
+    const message = result?.messages
+      .filter((m) => !m.content.action && !BLOCKED_TEXT.test(m.content.text?.text || ''))
+      .pop();
+    return { chat, message, username };
   }
 
   await Promise.all(Array.from({ length: LOAD_CONCURRENCY }, worker));
@@ -95,7 +102,7 @@ function formatAgo(date: number | undefined, isZh: boolean) {
 }
 
 const FeedItem = ({ entry, isZh }: { entry: FeedEntry; isZh: boolean }) => {
-  const { openChat, focusMessage } = getActions();
+  const { openChat, focusMessage, showNotification } = getActions();
   const lang = useLang();
   const { chat, message } = entry;
   const thumb = useThumbnail(message);
@@ -112,18 +119,35 @@ const FeedItem = ({ entry, isZh }: { entry: FeedEntry; isZh: boolean }) => {
     }
   });
 
+  const handleReport = useLastCallback(async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const reason = window.prompt(isZh ? '举报原因（例如：赌博、色情、诈骗）' : 'Reason (e.g. gambling, adult, scam)');
+    // `window.prompt` returns `null` when the user cancels
+    // eslint-disable-next-line no-null/no-null
+    if (reason === null || !entry.username) return;
+    await reportFeedChannel(entry.username, reason);
+    showNotification({
+      message: isZh ? '已收到举报，这个频道会先暂停推荐，等待人工复核' : 'Thanks. This channel is paused until it is reviewed.',
+    });
+  });
+
   return (
-    <button type="button" className={styles.item} onClick={handleClick}>
+    <div role="button" tabIndex={0} className={styles.item} onClick={handleClick}>
       <div className={styles.body}>
         <div className={styles.head}>
           <Avatar peer={chat} size="micro" className={styles.avatar} />
           <span className={styles.title}>{chat.title}</span>
           <span className={styles.time}>{formatAgo(message?.date, isZh)}</span>
+          {entry.username && (
+            <button type="button" className={styles.report} onClick={handleReport} title={isZh ? '举报' : 'Report'}>
+              {isZh ? '举报' : 'Report'}
+            </button>
+          )}
         </div>
         <div className={styles.text}>{text}</div>
       </div>
       {image && <img className={styles.image} src={image} alt="" draggable={false} />}
-    </button>
+    </div>
   );
 };
 

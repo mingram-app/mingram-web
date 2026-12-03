@@ -81,6 +81,14 @@ export async function fetchFeedChannels(): Promise<string[]> {
   return (result.list || []).map((item) => item.u);
 }
 
+export function reportFeedChannel(username: string, reason: string) {
+  return fetch(`${MINGRAM_API_URL}/api/feed/report`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ u: username, why: reason }),
+  }).then((r) => r.ok).catch(() => false);
+}
+
 export function getFortuneDate() {
   return new Date(Date.now() + FORTUNE_TIMEZONE_OFFSET).toISOString().slice(0, 10);
 }

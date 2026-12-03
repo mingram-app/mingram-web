@@ -83,6 +83,25 @@
   color: var(--color-text-secondary);
 }
 
+.report {
+  cursor: pointer;
+
+  flex-shrink: 0;
+
+  margin-inline-start: auto;
+  padding: 0 0.25rem;
+  border: none;
+
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+
+  background: none;
+
+  &:hover {
+    color: var(--color-error);
+  }
+}
+
 .image {
   flex-shrink: 0;
 
