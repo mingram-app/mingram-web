@@ -29,7 +29,7 @@ const FORTUNE_TIMEZONE_OFFSET = 8 * HOUR;
 export type MingramWebEvent = 'card_bazi' | 'card_group' | 'card_group_add'
   | 'pin_shown' | 'pin_yes' | 'pin_no' | 'fortune_auth'
   | 'hub_bazi' | 'hub_fortune' | 'hub_fortune_vip' | 'hub_console' | 'hub_settings' | 'hub_recall' | 'hub_add_group'
-  | 'earn_aff' | 'earn_group' | 'earn_points' | 'earn_master';
+  | 'earn_aff' | 'earn_group' | 'earn_points' | 'earn_master' | 'earn_tasks';
 
 // Sends an anonymous counter: only the event name, no account data
 export function reportMingramEvent(ev: MingramWebEvent | `acct_${string}`) {
@@ -76,6 +76,11 @@ export async function authorizeMingram(userId: string) {
   if (!token) return undefined;
 
   updateMingramState(userId, { apiToken: token, fortune: undefined });
+  void fetch(`${MINGRAM_API_URL}/api/tasks/mingram`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: '{}',
+  }).catch(() => undefined);
   reportMingramEvent('fortune_auth');
   return token;
 }
@@ -134,7 +139,8 @@ export async function openMingramBotApp(kind: MingramBotKind, title: string, tab
   const chat = await fetchBotChat(username);
   if (!chat) return;
 
-  const url = `${MINGRAM_PANEL_URL}?view=${view}${tab ? `&tab=${tab}` : ''}${section ? `&sec=${section}` : ''}`;
+  // `mg=1` tells the panel it runs inside Mingram, which completes the "install Mingram" task in the bot
+  const url = `${MINGRAM_PANEL_URL}?view=${view}&mg=1${tab ? `&tab=${tab}` : ''}${section ? `&sec=${section}` : ''}`;
   getActions().requestWebView({
     botId: chat.id,
     peerId: chat.id,

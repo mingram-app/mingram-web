@@ -85,6 +85,9 @@ const EARN_ACTIONS: EarnAction[] = [
   {
     startParam: 'master', emoji: '🧙', zh: '命理师入驻', en: 'Become a master', event: 'earn_master',
   },
+  {
+    startParam: 'tasks', emoji: '📋', zh: '做任务赚金币', en: 'Tasks for coins', event: 'earn_tasks',
+  },
 ];
 
 const STRINGS_ZH = {
