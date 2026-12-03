@@ -28,7 +28,8 @@ const FORTUNE_TIMEZONE_OFFSET = 8 * HOUR;
 
 export type MingramWebEvent = 'card_bazi' | 'card_group' | 'card_group_add'
   | 'pin_shown' | 'pin_yes' | 'pin_no' | 'fortune_auth'
-  | 'hub_bazi' | 'hub_fortune' | 'hub_fortune_vip' | 'hub_console' | 'hub_settings' | 'hub_recall' | 'hub_add_group';
+  | 'hub_bazi' | 'hub_fortune' | 'hub_fortune_vip' | 'hub_console' | 'hub_settings' | 'hub_recall' | 'hub_add_group'
+  | 'earn_aff' | 'earn_group' | 'earn_points' | 'earn_master';
 
 // Sends an anonymous counter: only the event name, no account data
 export function reportMingramEvent(ev: MingramWebEvent | `acct_${string}`) {
@@ -146,6 +147,11 @@ export async function openMingramBotApp(kind: MingramBotKind, title: string, tab
 
 export function openMingramBotChat(kind: MingramBotKind) {
   getActions().openChatByUsername({ username: MINGRAM_BOTS[kind].username });
+}
+
+/** Opens the group bot chat with a start parameter; the user still taps Start to send it */
+export function openGroupBotStart(startParam: string) {
+  getActions().openChatByUsername({ username: GROUP_BOT_USERNAME, startParam });
 }
 
 export function openAddGroupBot() {

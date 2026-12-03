@@ -8,7 +8,7 @@ import buildClassName from '../../../util/buildClassName';
 import { getDefaultFormattedDateText } from '../../../util/dates/formattedDate';
 import { isChineseLangCode } from '../../../util/localization/branding';
 import {
-  getFortuneDate, openAddGroupBot, openMingramBotApp, reportMingramEvent,
+  getFortuneDate, openAddGroupBot, openGroupBotStart, openMingramBotApp, reportMingramEvent,
 } from '../../../util/mingram/api';
 import { createSmartFolders } from '../../../util/mingram/folders';
 import {
@@ -64,6 +64,29 @@ const GROUP_ACTIONS: HubAction[] = [
   },
 ];
 
+type EarnAction = {
+  startParam?: string;
+  emoji: string;
+  zh: string;
+  en: string;
+  event: MingramWebEvent;
+};
+
+const EARN_ACTIONS: EarnAction[] = [
+  {
+    startParam: 'aff', emoji: '🔗', zh: '分享赚佣金', en: 'Share & earn', event: 'earn_aff',
+  },
+  {
+    emoji: '👥', zh: '群主分成', en: 'Group owners', event: 'earn_group',
+  },
+  {
+    startParam: 'points', emoji: '🪙', zh: '邀请赚金币', en: 'Invite for coins', event: 'earn_points',
+  },
+  {
+    startParam: 'master', emoji: '🧙', zh: '命理师入驻', en: 'Become a master', event: 'earn_master',
+  },
+];
+
 const STRINGS_ZH = {
   title: '命格',
   tabHub: '命格',
@@ -74,6 +97,9 @@ const STRINGS_ZH = {
   groupTitle: '🛡️ AI 智能群管',
   groupHint: '自动拦截广告骗子 · 群被封帮你找回群员',
   addToGroup: '➕ 拉进我的群',
+  earnTitle: '💰 赚钱',
+  earnHint: '佣金由 Telegram 官方联盟计划以 Stars 发放，可在 Telegram 里提现；Mingram 不经手资金，也不承诺收益。',
+  earnGroupNote: '群主可获得官方佣金（联盟 77%）',
   foldersTitle: '📂 智能分组',
   foldersHint: '一键建好「群组、频道、机器人、私聊、未读」5 个文件夹。已有的不会重复建，也不会改动你现有的文件夹；手机上的 Telegram 也能看到。',
   foldersButton: '一键分组',
@@ -108,6 +134,10 @@ const STRINGS_EN: typeof STRINGS_ZH = {
   groupTitle: '🛡️ AI Group Admin',
   groupHint: 'Blocks spam and scams · recalls members if a group is banned',
   addToGroup: '➕ Add to my group',
+  earnTitle: '💰 Earn',
+  earnHint: 'Commissions are paid in Stars by the official Telegram affiliate program and can be withdrawn in '
+    + 'Telegram. Mingram never handles the money and promises no income.',
+  earnGroupNote: 'Group owners get the official commission (77% via the affiliate program)',
   foldersTitle: '📂 Smart folders',
   foldersHint: 'Create Groups, Channels, Bots, Personal and Unread folders in one tap. Existing folders are '
     + 'kept as they are; the folders also show up in Telegram on your phone.',
@@ -169,6 +199,15 @@ const MingramHub = ({ isActive, currentUserId, onReset }: OwnProps & StateProps)
   const handleAddToGroup = useLastCallback(() => {
     reportMingramEvent('hub_add_group');
     openAddGroupBot();
+  });
+
+  const handleEarn = useLastCallback((action: EarnAction) => {
+    reportMingramEvent(action.event);
+    if (action.startParam) {
+      openGroupBotStart(action.startParam);
+    } else {
+      openAddGroupBot();
+    }
   });
 
   const handleCreateFolders = useLastCallback(async () => {
@@ -250,6 +289,19 @@ const MingramHub = ({ isActive, currentUserId, onReset }: OwnProps & StateProps)
           <div className={styles.cardHint}>{strings.groupHint}</div>
           {renderActions(GROUP_ACTIONS)}
           <Button className={styles.addButton} onClick={handleAddToGroup}>{strings.addToGroup}</Button>
+        </div>
+        <div className={styles.card}>
+          <div className={styles.cardTitle}>{strings.earnTitle}</div>
+          <div className={styles.cardHint}>{strings.earnGroupNote}</div>
+          <div className={styles.earnActions}>
+            {EARN_ACTIONS.map((action) => (
+              <button key={action.event} type="button" className={styles.action} onClick={() => handleEarn(action)}>
+                <span className={styles.actionEmoji}>{action.emoji}</span>
+                <span>{isZh ? action.zh : action.en}</span>
+              </button>
+            ))}
+          </div>
+          <div className={buildClassName(styles.cardHint, styles.earnNote)}>{strings.earnHint}</div>
         </div>
         <div className={styles.card}>
           <div className={styles.cardTitle}>{strings.foldersTitle}</div>

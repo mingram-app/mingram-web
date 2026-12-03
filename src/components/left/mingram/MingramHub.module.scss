@@ -61,6 +61,17 @@
   }
 }
 
+.earnActions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem;
+}
+
+.earnNote {
+  margin: 0.625rem 0 0;
+  font-size: 0.75rem;
+}
+
 .actionEmoji {
   font-size: 1.5rem;
 }
