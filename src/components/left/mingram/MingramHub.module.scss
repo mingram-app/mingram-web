@@ -166,3 +166,19 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.feedCard {
+  cursor: pointer;
+
+  display: block;
+
+  width: 100%;
+  border: none;
+
+  color: var(--color-text);
+  text-align: start;
+
+  &:hover {
+    background: var(--color-chat-hover);
+  }
+}

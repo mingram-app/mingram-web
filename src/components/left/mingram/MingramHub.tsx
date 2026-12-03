@@ -3,6 +3,7 @@ import { getActions, withGlobal } from '../../../global';
 
 import type { MingramBotKind, MingramWebEvent } from '../../../util/mingram/api';
 import type { TabWithProperties } from '../../ui/TabList';
+import { LeftColumnContent } from '../../../types';
 
 import buildClassName from '../../../util/buildClassName';
 import { getDefaultFormattedDateText } from '../../../util/dates/formattedDate';
@@ -94,6 +95,8 @@ const STRINGS_ZH = {
   title: '命格',
   tabHub: '命格',
   tabKeywords: '关键词',
+  feedTitle: '📰 频道动态',
+  feedHint: '推荐频道和你加入的频道最新内容，一眼看完',
   fortuneTitle: '📖 命理师',
   fortuneHint: '点击免费排八字',
   fortuneWealth: (stars: string) => `今日财运 ${stars}`,
@@ -131,6 +134,8 @@ const STRINGS_EN: typeof STRINGS_ZH = {
   title: 'Mingram',
   tabHub: 'Mingram',
   tabKeywords: 'Keywords',
+  feedTitle: '📰 Channel feed',
+  feedHint: 'Latest posts from recommended and joined channels',
   fortuneTitle: '📖 Fortune Master',
   fortuneHint: 'Tap for a free BaZi chart',
   fortuneWealth: (stars: string) => `Wealth today ${stars}`,
@@ -170,12 +175,16 @@ const STRINGS_EN: typeof STRINGS_ZH = {
 const MAX_STARS = 5;
 
 const MingramHub = ({ isActive, currentUserId, onReset }: OwnProps & StateProps) => {
-  const { focusMessage, showNotification } = getActions();
+  const { focusMessage, showNotification, openLeftColumnContent } = getActions();
   const lang = useLang();
   const strings = isChineseLangCode(lang.rawCode) ? STRINGS_ZH : STRINGS_EN;
   const isZh = strings === STRINGS_ZH;
 
   const [activeTab, setActiveTab] = useState(0);
+
+  const handleOpenFeed = useLastCallback(() => {
+    openLeftColumnContent({ contentKey: LeftColumnContent.MingramFeed });
+  });
   const [keywordInput, setKeywordInput] = useState('');
   const [keywordError, setKeywordError] = useState<string | undefined>();
   const [isCreatingFolders, setIsCreatingFolders] = useState(false);
@@ -282,6 +291,10 @@ const MingramHub = ({ isActive, currentUserId, onReset }: OwnProps & StateProps)
   function renderHub() {
     return (
       <>
+        <button type="button" className={buildClassName(styles.card, styles.feedCard)} onClick={handleOpenFeed}>
+          <div className={styles.cardTitle}>{strings.feedTitle}</div>
+          <div className={styles.cardHint}>{strings.feedHint}</div>
+        </button>
         <div className={styles.card}>
           <div className={styles.cardTitle}>{strings.fortuneTitle}</div>
           <div className={styles.cardHint}>{fortuneHint}</div>

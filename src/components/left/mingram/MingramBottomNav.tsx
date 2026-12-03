@@ -25,7 +25,7 @@ type StateProps = {
 };
 
 type NavItem = {
-  key: 'chats' | 'contacts' | 'hub' | 'settings' | 'profile';
+  key: 'chats' | 'feed' | 'hub' | 'settings' | 'profile';
   icon?: IconName;
   zh: string;
   en: string;
@@ -33,7 +33,7 @@ type NavItem = {
 
 const ITEMS: NavItem[] = [
   { key: 'chats', icon: 'message', zh: '聊天', en: 'Chats' },
-  { key: 'contacts', icon: 'user', zh: '联系人', en: 'Contacts' },
+  { key: 'feed', icon: 'channel', zh: '动态', en: 'Feed' },
   { key: 'hub', zh: '命格', en: 'Mingram' },
   { key: 'settings', icon: 'settings', zh: '设置', en: 'Settings' },
   { key: 'profile', icon: 'account-filled', zh: '个人资料', en: 'Profile' },
@@ -50,7 +50,7 @@ const MingramBottomNav = ({
   const isZh = isChineseLangCode(lang.rawCode);
 
   const activeKey = contentKey === LeftColumnContent.ChatList ? 'chats'
-    : contentKey === LeftColumnContent.Contacts ? 'contacts'
+    : contentKey === LeftColumnContent.MingramFeed ? 'feed'
       : contentKey === LeftColumnContent.Mingram ? 'hub'
         : contentKey === LeftColumnContent.Settings && settingsScreen === SettingsScreens.Main ? 'settings'
           : undefined;
@@ -65,8 +65,8 @@ const MingramBottomNav = ({
       case 'chats':
         openLeftColumnContent({ contentKey: LeftColumnContent.ChatList });
         break;
-      case 'contacts':
-        openLeftColumnContent({ contentKey: LeftColumnContent.Contacts });
+      case 'feed':
+        openLeftColumnContent({ contentKey: LeftColumnContent.MingramFeed });
         break;
       case 'hub':
         openLeftColumnContent({ contentKey: LeftColumnContent.Mingram });

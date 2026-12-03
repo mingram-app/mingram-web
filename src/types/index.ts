@@ -342,6 +342,7 @@ export enum LeftColumnContent {
   NewGroupStep1,
   NewGroupStep2,
   Mingram,
+  MingramFeed,
 }
 
 export enum GlobalSearchContent {

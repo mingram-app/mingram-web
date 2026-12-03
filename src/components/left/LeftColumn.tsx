@@ -34,6 +34,7 @@ import useSyncEffectWithPrevDeps from '../../hooks/useSyncEffectWithPrevDeps';
 import Transition from '../ui/Transition';
 import ArchivedChats from './ArchivedChats.async';
 import LeftMain from './main/LeftMain';
+import MingramFeed from './mingram/MingramFeed';
 import MingramHub from './mingram/MingramHub';
 import NewChat from './newChat/NewChat.async';
 import Settings from './settings/Settings.async';
@@ -81,6 +82,8 @@ enum ContentType {
   NewChannel,
 
   Mingram,
+  // eslint-disable-next-line @typescript-eslint/no-shadow
+  MingramFeed,
 }
 
 const RENDER_COUNT = Object.keys(ContentType).length / 2;
@@ -149,6 +152,9 @@ function LeftColumn({
       break;
     case LeftColumnContent.Mingram:
       contentType = ContentType.Mingram;
+      break;
+    case LeftColumnContent.MingramFeed:
+      contentType = ContentType.MingramFeed;
       break;
   }
 
@@ -578,6 +584,8 @@ function LeftColumn({
         );
       case ContentType.Mingram:
         return <MingramHub isActive={isActive} onReset={handleReset} />;
+      case ContentType.MingramFeed:
+        return <MingramFeed isActive={isActive} onReset={handleReset} />;
       default:
         return (
           <LeftMain

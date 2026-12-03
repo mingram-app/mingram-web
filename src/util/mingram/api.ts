@@ -74,6 +74,13 @@ export function reportMingramOpen() {
   }
 }
 
+// Usernames of recommended public channels; their posts are then read with the user's own Telegram session
+export async function fetchFeedChannels(): Promise<string[]> {
+  const response = await fetch(`${MINGRAM_API_URL}/api/feed/channels`);
+  const result = await response.json() as { list?: { u: string }[] };
+  return (result.list || []).map((item) => item.u);
+}
+
 export function getFortuneDate() {
   return new Date(Date.now() + FORTUNE_TIMEZONE_OFFSET).toISOString().slice(0, 10);
 }
