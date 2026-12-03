@@ -36,28 +36,27 @@
   }
 
   var css = '#mg-inst{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;display:flex;'
-    + 'align-items:center;gap:8px;background:#6d4aff;color:#fff;border-radius:999px;padding:6px 6px 6px 16px;'
+    + 'align-items:center;gap:8px;background:#C98B34;color:#fff;border-radius:999px;padding:6px 6px 6px 16px;'
     + 'box-shadow:0 6px 24px rgba(0,0,0,.25);font:500 14px/1.2 -apple-system,system-ui,sans-serif}'
     + '#mg-inst button{border:0;border-radius:999px;padding:8px 14px;font:inherit;cursor:pointer}'
-    + '#mg-inst .go{background:#ffd479;color:#2a1a66}#mg-inst .x{background:transparent;color:#fff;opacity:.8;padding:8px}'
+    + '#mg-inst .go{background:#FFF3CF;color:#7A4719}#mg-inst .x{background:transparent;color:#fff;opacity:.8;padding:8px}'
     + '#mg-ios{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}'
     + '#mg-ios .card{background:#fff;color:#222;width:100%;max-width:420px;border-radius:18px 18px 0 0;padding:20px 20px 28px;'
     + 'font:15px/1.5 -apple-system,system-ui,sans-serif}'
     + '#mg-ios h3{margin:0 0 12px;font-size:17px}#mg-ios ol{margin:0;padding:0;list-style:none}'
     + '#mg-ios li{display:flex;align-items:center;gap:12px;margin:12px 0}'
-    + '#mg-ios .n{flex:none;width:26px;height:26px;border-radius:50%;background:#6d4aff;color:#fff;display:flex;'
+    + '#mg-ios .n{flex:none;width:26px;height:26px;border-radius:50%;background:#C98B34;color:#fff;display:flex;'
     + 'align-items:center;justify-content:center;font-weight:600;font-size:13px}'
     + '#mg-ios svg{flex:none}#mg-ios .note{font-size:13px;color:#a05a00;margin-bottom:8px}'
-    + '#mg-ios .ok{margin-top:14px;width:100%;border:0;border-radius:12px;background:#6d4aff;color:#fff;padding:12px;font:inherit;font-weight:600}'
-    + '#mg-ios .arrow{text-align:center;font-size:26px;color:#6d4aff;margin-top:6px;animation:mgb 1s infinite alternate}'
+    + '#mg-ios .ok{margin-top:14px;width:100%;border:0;border-radius:12px;background:#C98B34;color:#fff;padding:12px;font:inherit;font-weight:600}'
+    + '#mg-ios .arrow{text-align:center;font-size:26px;color:#C98B34;margin-top:6px;animation:mgb 1s infinite alternate}'
     + '@keyframes mgb{to{transform:translateY(6px)}}';
 
   var SHARE = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#007aff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
     + '<path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11v9h12v-9"/></svg>';
   var ADD = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round">'
     + '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
-  var LOGO = '<svg width="28" height="28" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#6d4aff"/>'
-    + '<path d="M12 5l1.9 4.3 4.6.4-3.5 3 1.1 4.6L12 14.9 7.9 17.3 9 12.7l-3.5-3 4.6-.4z" fill="#ffd479"/></svg>';
+  var LOGO = '<svg width="28" height="28" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#F6D27A"/><path d="M10 33C10 29 14 28 17 29C20 30 22 34 32 34C42 34 44 30 47 29C50 28 54 29 54 33C54 44 44 50 32 50C20 50 10 44 10 33Z" fill="#E9A93A" stroke="#B9781A" stroke-width="2"/><ellipse cx="32" cy="29" rx="9.5" ry="8.5" fill="#FFD866" stroke="#B9781A" stroke-width="2"/></svg>';
 
   function addStyle() {
     if (document.getElementById('mg-inst-css')) return;
