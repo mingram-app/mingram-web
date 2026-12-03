@@ -2,7 +2,7 @@ import { memo, useEffect, useState } from '../../../lib/teact/teact';
 import { getActions, withGlobal } from '../../../global';
 
 import { isChineseLangCode } from '../../../util/localization/branding';
-import { pinMingramBots, reportMingramEvent } from '../../../util/mingram/api';
+import { pinMingramBots, reportMingramEvent, reportMingramOpen } from '../../../util/mingram/api';
 import { applyMingramDefaultLanguage } from '../../../util/mingram/language';
 import { getMingramState, getMingramVersion, updateMingramState } from '../../../util/mingram/store';
 
@@ -59,6 +59,10 @@ const MingramPinConsent = ({ currentUserId, areChatsLoaded }: StateProps) => {
 
   useEffect(() => {
     if (currentUserId) void applyMingramDefaultLanguage();
+  }, [currentUserId]);
+
+  useEffect(() => {
+    if (currentUserId) reportMingramOpen();
   }, [currentUserId]);
 
   // Closing the dialog in any way counts as "not now" so it is never shown again

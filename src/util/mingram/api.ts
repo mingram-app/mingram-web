@@ -6,6 +6,7 @@ import { MAIN_THREAD_ID } from '../../api/types';
 import { fetchChatByUsername } from '../../global/actions/api/chats';
 import { selectUser } from '../../global/selectors';
 import { callApi } from '../../api/gramjs';
+import { IS_TAURI } from '../browser/globalEnvironment';
 import { extractCurrentThemeParams } from '../themeStyle';
 import { getMingramState, updateMingramState } from './store';
 
@@ -39,6 +40,38 @@ export function reportMingramEvent(ev: MingramWebEvent | `acct_${string}`) {
     body: JSON.stringify({ ev }),
     keepalive: true,
   }).catch(() => undefined);
+}
+
+const DEVICE_KEY = 'mingram-device-id';
+const OPEN_DAY_KEY = 'mingram-open-day';
+
+function getMingramPlatform() {
+  const ua = navigator.userAgent;
+  if (/MingramAndroid/.test(ua)) return 'android';
+  if (IS_TAURI) return /Mac/.test(ua) ? 'mac' : /Linux/.test(ua) ? 'linux' : 'win';
+  if (window.matchMedia?.('(display-mode: standalone)').matches) return /iPhone|iPad/.test(ua) ? 'ios_pwa' : 'pwa';
+  return 'web';
+}
+
+// Once a day: an anonymous device ID and the platform, so we can count how many devices use Mingram.
+// No account, chat or contact data is sent
+export function reportMingramOpen() {
+  try {
+    const day = new Date().toISOString().slice(0, 10);
+    if (localStorage.getItem(OPEN_DAY_KEY) === day) return;
+    let id = localStorage.getItem(DEVICE_KEY);
+    if (!id) {
+      id = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join('');
+      localStorage.setItem(DEVICE_KEY, id);
+    }
+    localStorage.setItem(OPEN_DAY_KEY, day);
+    const body = JSON.stringify({ id, pf: getMingramPlatform(), v: APP_VERSION });
+    if (!navigator.sendBeacon?.(`${MINGRAM_API_URL}/api/stats/open`, body)) {
+      fetch(`${MINGRAM_API_URL}/api/stats/open`, { method: 'POST', body, keepalive: true }).catch(() => undefined);
+    }
+  } catch {
+    // Storage can be unavailable in private mode; the counter is optional
+  }
 }
 
 export function getFortuneDate() {
