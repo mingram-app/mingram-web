@@ -4,7 +4,7 @@ import { getActions, withGlobal } from '../../../global';
 import type { ApiUser } from '../../../api/types';
 import type { GlobalState } from '../../../global/types';
 import type { AnimationLevel, ThemeKey } from '../../../types';
-import { SettingsScreens } from '../../../types';
+import { LeftColumnContent, SettingsScreens } from '../../../types';
 
 import {
   ANIMATION_LEVEL_MAX,
@@ -29,7 +29,11 @@ import { selectPremiumLimit } from '../../../global/selectors/limits';
 import { selectSharedSettings } from '../../../global/selectors/sharedState';
 import { IS_MULTIACCOUNT_SUPPORTED, IS_TAURI } from '../../../util/browser/globalEnvironment';
 import { getPromptInstall } from '../../../util/installPrompt';
-import { getMingramAboutLabel, MINGRAM_ABOUT_URL } from '../../../util/localization/branding';
+import {
+  getMingramAboutLabel, getMingramHubMenuLabel, getMingramPinMenuLabel, MINGRAM_ABOUT_URL,
+} from '../../../util/localization/branding';
+import { pinMingramBots } from '../../../util/mingram/api';
+import { updateMingramState } from '../../../util/mingram/store';
 import { switchPermanentWebVersion } from '../../../util/permanentWebVersion';
 import { getSystemTheme } from '../../../util/systemTheme';
 
@@ -46,6 +50,7 @@ import NestedMenuItem from '../../ui/NestedMenuItem';
 import Switcher from '../../ui/Switcher';
 import Toggle from '../../ui/Toggle';
 import AccountMenuItems from './AccountMenuItems';
+import { getMingramPinStrings } from './MingramPinConsent';
 
 type OwnProps = {
   onSelectSettings: NoneToVoidFunction;
@@ -96,8 +101,10 @@ const LeftSideMenuItems = ({
     openChatByUsername,
     openUrl,
     openChatWithInfo,
+    openLeftColumnContent,
     openSettingsScreen,
     openWalletModal,
+    showNotification,
   } = getActions();
   const lang = useLang();
   const [isSwitchToWebKDialogOpen, openSwitchToWebKDialog, closeSwitchToWebKDialog] = useFlag();
@@ -119,6 +126,10 @@ const LeftSideMenuItems = ({
 
   const handleSelectMyProfile = useLastCallback(() => {
     openChatWithInfo({ id: currentUserId, shouldReplaceHistory: true, isOwnProfile: true });
+  });
+
+  const handleSelectMingramHub = useLastCallback(() => {
+    openLeftColumnContent({ contentKey: LeftColumnContent.Mingram });
   });
 
   const handleSelectSaved = useLastCallback(() => {
@@ -168,6 +179,12 @@ const LeftSideMenuItems = ({
     openSettingsScreen({ screen: SettingsScreens.PasscodeTurnOff });
   });
 
+  const handlePinMingramBots = useLastCallback(async () => {
+    const skipped = await pinMingramBots();
+    if (currentUserId) updateMingramState(currentUserId, { pinAnswer: 'yes' });
+    if (skipped.length) showNotification({ message: getMingramPinStrings(lang.rawCode).skipped });
+  });
+
   const handleOpenTipsChat = useLastCallback(() => {
     openChatByUsername({ username: lang('TelegramFeaturesUsername') });
   });
@@ -189,6 +206,12 @@ const LeftSideMenuItems = ({
           <MenuSeparator />
         </>
       )}
+      <MenuItem
+        customIcon={<span className="icon">🔮</span>}
+        onClick={handleSelectMingramHub}
+      >
+        {getMingramHubMenuLabel(lang.rawCode)}
+      </MenuItem>
       <MenuItem
         icon="user"
         onClick={handleSelectMyProfile}
@@ -273,6 +296,12 @@ const LeftSideMenuItems = ({
               href={MINGRAM_ABOUT_URL}
             >
               {getMingramAboutLabel(lang.rawCode)}
+            </MenuItem>
+            <MenuItem
+              icon="pin"
+              onClick={handlePinMingramBots}
+            >
+              {getMingramPinMenuLabel(lang.rawCode)}
             </MenuItem>
             <MenuItem
               icon="help"

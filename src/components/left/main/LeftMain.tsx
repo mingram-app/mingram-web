@@ -29,6 +29,7 @@ import CommunityPanel from './community/CommunityPanel';
 import ContactList from './ContactList.async';
 import ForumPanel from './forum/ForumPanel';
 import LeftMainHeader from './LeftMainHeader';
+import MingramPinConsent from './MingramPinConsent';
 
 import './LeftMain.scss';
 
@@ -270,6 +271,7 @@ const LeftMain = ({
           onCloseAnimationEnd={handleForumPanelAnimationEnd}
         />
       )}
+      <MingramPinConsent />
       <NewChatButton
         isShown={isNewChatButtonShown}
         onNewPrivateChat={handleSelectContacts}
