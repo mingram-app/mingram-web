@@ -10,6 +10,7 @@ import { isChineseLangCode } from '../../../util/localization/branding';
 import {
   getFortuneDate, openAddGroupBot, openMingramBotApp, reportMingramEvent,
 } from '../../../util/mingram/api';
+import { createSmartFolders } from '../../../util/mingram/folders';
 import {
   addKeyword, clearKeywordHits, getKeywordLimit, getKeywordState, getKeywordVersion, removeKeyword, setKeywordOptions,
 } from '../../../util/mingram/keywords';
@@ -73,6 +74,14 @@ const STRINGS_ZH = {
   groupTitle: '🛡️ AI 智能群管',
   groupHint: '自动拦截广告骗子 · 群被封帮你找回群员',
   addToGroup: '➕ 拉进我的群',
+  foldersTitle: '📂 智能分组',
+  foldersHint: '一键建好「群组、频道、机器人、私聊、未读」5 个文件夹。已有的不会重复建，也不会改动你现有的文件夹；手机上的 Telegram 也能看到。',
+  foldersButton: '一键分组',
+  foldersDone: (created: string[], existing: string[], overLimit: string[]) => [
+    created.length ? `已新建：${created.join('、')}` : '没有需要新建的文件夹',
+    existing.length ? `已存在：${existing.join('、')}` : '',
+    overLimit.length ? `文件夹数量已到上限，未建：${overLimit.join('、')}` : '',
+  ].filter(Boolean).join('；'),
   kwIntro: '你所在的群里出现这些词时提醒你。只在这台设备上匹配，消息不会上传到任何服务器。',
   kwPlaceholder: '输入关键词，例如：烤鸭',
   kwAdd: '添加',
@@ -99,6 +108,15 @@ const STRINGS_EN: typeof STRINGS_ZH = {
   groupTitle: '🛡️ AI Group Admin',
   groupHint: 'Blocks spam and scams · recalls members if a group is banned',
   addToGroup: '➕ Add to my group',
+  foldersTitle: '📂 Smart folders',
+  foldersHint: 'Create Groups, Channels, Bots, Personal and Unread folders in one tap. Existing folders are '
+    + 'kept as they are; the folders also show up in Telegram on your phone.',
+  foldersButton: 'Create folders',
+  foldersDone: (created: string[], existing: string[], overLimit: string[]) => [
+    created.length ? `Created: ${created.join(', ')}` : 'No new folders needed',
+    existing.length ? `Already there: ${existing.join(', ')}` : '',
+    overLimit.length ? `Folder limit reached, skipped: ${overLimit.join(', ')}` : '',
+  ].filter(Boolean).join('; '),
   kwIntro: 'Get alerted when these words appear in your groups. Matching runs on this device only; '
     + 'messages are never uploaded.',
   kwPlaceholder: 'Keyword, e.g. roast duck',
@@ -119,7 +137,7 @@ const STRINGS_EN: typeof STRINGS_ZH = {
 const MAX_STARS = 5;
 
 const MingramHub = ({ isActive, currentUserId, onReset }: OwnProps & StateProps) => {
-  const { focusMessage } = getActions();
+  const { focusMessage, showNotification } = getActions();
   const lang = useLang();
   const strings = isChineseLangCode(lang.rawCode) ? STRINGS_ZH : STRINGS_EN;
   const isZh = strings === STRINGS_ZH;
@@ -127,6 +145,7 @@ const MingramHub = ({ isActive, currentUserId, onReset }: OwnProps & StateProps)
   const [activeTab, setActiveTab] = useState(0);
   const [keywordInput, setKeywordInput] = useState('');
   const [keywordError, setKeywordError] = useState<string | undefined>();
+  const [isCreatingFolders, setIsCreatingFolders] = useState(false);
 
   useHistoryBack({ isActive, onBack: onReset });
 
@@ -150,6 +169,16 @@ const MingramHub = ({ isActive, currentUserId, onReset }: OwnProps & StateProps)
   const handleAddToGroup = useLastCallback(() => {
     reportMingramEvent('hub_add_group');
     openAddGroupBot();
+  });
+
+  const handleCreateFolders = useLastCallback(async () => {
+    setIsCreatingFolders(true);
+    try {
+      const { created, existing, overLimit } = await createSmartFolders(isZh);
+      showNotification({ message: strings.foldersDone(created, existing, overLimit) });
+    } finally {
+      setIsCreatingFolders(false);
+    }
   });
 
   const handleKeywordChange = useLastCallback((e: React.ChangeEvent<HTMLInputElement>) => {
@@ -221,6 +250,18 @@ const MingramHub = ({ isActive, currentUserId, onReset }: OwnProps & StateProps)
           <div className={styles.cardHint}>{strings.groupHint}</div>
           {renderActions(GROUP_ACTIONS)}
           <Button className={styles.addButton} onClick={handleAddToGroup}>{strings.addToGroup}</Button>
+        </div>
+        <div className={styles.card}>
+          <div className={styles.cardTitle}>{strings.foldersTitle}</div>
+          <div className={styles.cardHint}>{strings.foldersHint}</div>
+          <Button
+            className={styles.addButton}
+            isLoading={isCreatingFolders}
+            disabled={isCreatingFolders}
+            onClick={handleCreateFolders}
+          >
+            {strings.foldersButton}
+          </Button>
         </div>
       </>
     );
