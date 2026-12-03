@@ -10,7 +10,8 @@ import {
   selectCanDeleteSelectedMessages,
   selectCanDownloadSelectedMessages,
   selectCanForwardMessages,
-  selectCanReportSelectedMessages, selectCurrentChat,
+  selectCanReplyToMessage,
+  selectCanReportSelectedMessages, selectChatMessage, selectCurrentChat,
   selectCurrentMessageList, selectHasIpRevealingMedia,
   selectHasProtectedMessage,
   selectSelectedMessagesCount,
@@ -49,6 +50,7 @@ type StateProps = {
   canReportMessages?: boolean;
   canDownloadMessages?: boolean;
   canForwardMessages?: boolean;
+  canReplyToSelected?: boolean;
   hasProtectedMessage?: boolean;
   isAnyModalOpen?: boolean;
   selectedMessageIds?: number[];
@@ -68,6 +70,7 @@ const MessageSelectToolbar = ({
   canReportMessages,
   canDownloadMessages,
   canForwardMessages,
+  canReplyToSelected,
   hasProtectedMessage,
   isAnyModalOpen,
   selectedMessageIds,
@@ -83,6 +86,7 @@ const MessageSelectToolbar = ({
     reportMessages,
     openDeleteMessageModal,
     setSharedSettingOption,
+    updateDraftReplyInfo,
   } = getActions();
   const lang = useLang();
   const closeLabel = useKeyboardShortcutHint(lang('Close'), 'closeOrGoBack');
@@ -158,6 +162,7 @@ const MessageSelectToolbar = ({
     canReportMessages,
     canDownloadMessages,
     canForwardMessages,
+    canReplyToSelected,
     hasProtectedMessage,
     messageListType,
     reportContext,
@@ -173,6 +178,13 @@ const MessageSelectToolbar = ({
       chatId: chat.id,
       messageIds: selectedMessageIds,
     });
+    exitMessageSelectMode();
+  });
+
+  // Lets touch users reply after a long press selects a message instead of opening the menu
+  const handleReply = useLastCallback(() => {
+    if (selectedMessageIds?.length !== 1) return;
+    updateDraftReplyInfo({ replyToMsgId: selectedMessageIds[0] });
     exitMessageSelectMode();
   });
 
@@ -244,15 +256,18 @@ const MessageSelectToolbar = ({
             </>
           ) : (
             <>
-              {Boolean(rendering.selectedMessagesCount) && rendering.canDeleteMessages && (
+              {Boolean(rendering.selectedMessagesCount) && rendering.canDeleteMessages ? (
                 renderButton('delete', deleteLabel, handleDelete, true)
-              )}
+              ) : renderButton('close', closeLabel, handleExitMessageSelectMode)}
               <span className="MessageSelectToolbar-count" title={formattedMessagesCount}>
                 {formattedMessagesCount}
               </span>
 
               {Boolean(rendering.selectedMessagesCount) && (
                 <div className="MessageSelectToolbar-actions">
+                  {rendering.canReplyToSelected && (
+                    renderButton('reply', lang('Reply'), handleReply)
+                  )}
                   {rendering.canReportMessages && (
                     renderButton('flag', lang('ConversationReportMessages'), openMessageReport)
                   )}
@@ -296,7 +311,7 @@ export default memo(withGlobal<OwnProps>(
     const { shouldWarnAboutFiles } = selectSharedSettings(global);
     const chat = selectCurrentChat(global);
 
-    const { type: messageListType, chatId } = selectCurrentMessageList(global) || {};
+    const { type: messageListType, chatId, threadId } = selectCurrentMessageList(global) || {};
     const isSchedule = messageListType === 'scheduled';
     const { canDelete } = selectCanDeleteSelectedMessages(global);
     const canReport = Boolean(!isSchedule && selectCanReportSelectedMessages(global));
@@ -306,6 +321,10 @@ export default memo(withGlobal<OwnProps>(
     const canForward = !isSchedule && chatId ? selectCanForwardMessages(global, chatId, selectedMessageIds) : false;
     const hasIpRevealingMedia = selectedMessageIds && chatId
       ? selectHasIpRevealingMedia(global, chatId, selectedMessageIds) : false;
+    const singleMessage = chatId && selectedMessageIds?.length === 1
+      ? selectChatMessage(global, chatId, selectedMessageIds[0]) : undefined;
+    const canReplyToSelected = Boolean(messageListType === 'thread' && singleMessage && threadId
+      && selectCanReplyToMessage(global, singleMessage, threadId));
     const isShareMessageModalOpen = tabState.isShareMessageModalShown;
     const isAnyModalOpen = Boolean(isShareMessageModalOpen || tabState.requestedDraft
       || tabState.requestedAttachBotInChat || tabState.requestedAttachBotInstall || tabState.reportModal
@@ -319,6 +338,7 @@ export default memo(withGlobal<OwnProps>(
       canReportMessages: canReport,
       canDownloadMessages: canDownload,
       canForwardMessages: canForward,
+      canReplyToSelected,
       selectedMessageIds,
       reportContext,
       hasProtectedMessage,
