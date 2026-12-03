@@ -1,16 +1,21 @@
 import { memo, useEffect, useState } from '../../../../lib/teact/teact';
 import { getActions, withGlobal } from '../../../../global';
 
+import type { ApiUser } from '../../../../api/types';
+
+import { selectUser } from '../../../../global/selectors';
+
 import buildClassName from '../../../../util/buildClassName';
 import { isChineseLangCode } from '../../../../util/localization/branding';
 import {
   authorizeMingram,
-  FORTUNE_BOT_USERNAME,
   getFortuneDate,
-  GROUP_BOT_START_PARAM,
-  GROUP_BOT_USERNAME,
   loadMingramFortune,
+  type MingramBotKind,
+  openAddGroupBot,
+  openMingramBotApp,
   reportMingramEvent,
+  resolveMingramBotIds,
 } from '../../../../util/mingram/api';
 import { getMingramState, getMingramVersion, updateMingramState } from '../../../../util/mingram/store';
 
@@ -19,6 +24,7 @@ import useLang from '../../../../hooks/useLang';
 import useLastCallback from '../../../../hooks/useLastCallback';
 import useHeaderPane, { type PaneState } from '../../../middle/hooks/useHeaderPane';
 
+import Avatar from '../../../common/Avatar';
 import Icon from '../../../common/icons/Icon';
 import Button from '../../../ui/Button';
 import Modal from '../../../ui/Modal';
@@ -37,17 +43,16 @@ type StateProps = {
 const MAX_STARS = 5;
 
 const STRINGS_ZH = {
-  fortuneTitle: '🔮 命理师 @minglisibot',
+  fortuneTitle: '🔮 命理师',
   fortuneSubtitle: '今日运势 · 八字排盘',
   fortuneUnlock: '看我的运势',
   fortuneNoChart: '点击免费排八字',
   fortuneWealth: (stars: string) => `今日财运 ${stars}，点击查看`,
-  groupTitle: '🛡️ AI 智能群管 @wenzhenbazibot',
+  groupTitle: '🛡️ AI 智能群管',
   groupSubtitle: '自动拦截广告骗子 · 群被封帮你找回群员',
-  groupAdd: '拉进我的群',
+  official: '官方',
   collapsed: '🔮 命理师 · 🛡️ AI 智能群管',
   collapse: '收起',
-  expand: '展开',
   authTitle: '在这里显示你的今日运势？',
   authText: '授权后，命理师 @minglisibot 会收到你的 Telegram 账号 ID 和名字，用来查你保存的八字并显示今日财运。'
     + '不会读取你的聊天内容，也不会替你发消息。',
@@ -57,17 +62,16 @@ const STRINGS_ZH = {
 };
 
 const STRINGS_EN: typeof STRINGS_ZH = {
-  fortuneTitle: '🔮 Fortune Master @minglisibot',
+  fortuneTitle: '🔮 Fortune Master',
   fortuneSubtitle: 'Daily fortune · BaZi chart',
-  fortuneUnlock: 'Show my fortune',
+  fortuneUnlock: 'My fortune',
   fortuneNoChart: 'Tap for a free BaZi chart',
   fortuneWealth: (stars: string) => `Wealth today ${stars} · tap to view`,
-  groupTitle: '🛡️ AI Group Admin @wenzhenbazibot',
+  groupTitle: '🛡️ AI Group Admin',
   groupSubtitle: 'Blocks spam and scams · recalls members if a group is banned',
-  groupAdd: 'Add to my group',
+  official: 'Official',
   collapsed: '🔮 Fortune Master · 🛡️ AI Group Admin',
   collapse: 'Collapse',
-  expand: 'Expand',
   authTitle: 'Show your daily fortune here?',
   authText: 'After you authorize, @minglisibot receives your Telegram account ID and name to look up your saved '
     + 'BaZi chart. It never reads your chats and never sends messages for you.',
@@ -76,11 +80,18 @@ const STRINGS_EN: typeof STRINGS_ZH = {
   authFailed: 'Authorization failed, please try again later',
 };
 
-const MingramBotsPane = ({ currentUserId, onPaneStateChange }: OwnProps & StateProps) => {
-  const { openChatByUsername, showNotification } = getActions();
-  const lang = useLang();
-  const strings = isChineseLangCode(lang.rawCode) ? STRINGS_ZH : STRINGS_EN;
+export function getMingramBotStrings(langCode?: string) {
+  return isChineseLangCode(langCode) ? STRINGS_ZH : STRINGS_EN;
+}
 
+type BotIds = Partial<Record<MingramBotKind, string>>;
+
+const MingramBotsPane = ({ currentUserId, onPaneStateChange }: OwnProps & StateProps) => {
+  const { showNotification } = getActions();
+  const lang = useLang();
+  const strings = getMingramBotStrings(lang.rawCode);
+
+  const [botIds, setBotIds] = useState<BotIds>({});
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [isAuthLoading, setIsAuthLoading] = useState(false);
 
@@ -98,23 +109,29 @@ const MingramBotsPane = ({ currentUserId, onPaneStateChange }: OwnProps & StateP
   });
 
   useEffect(() => {
-    if (currentUserId) loadMingramFortune(currentUserId);
+    if (!currentUserId) return;
+    loadMingramFortune(currentUserId);
   }, [currentUserId, state?.apiToken]);
+
+  useEffect(() => {
+    if (!currentUserId) return;
+    void resolveMingramBotIds().then(setBotIds);
+  }, [currentUserId]);
 
   const handleFortuneClick = useLastCallback(() => {
     reportMingramEvent('card_bazi');
-    openChatByUsername({ username: FORTUNE_BOT_USERNAME });
+    void openMingramBotApp('fortune', strings.fortuneTitle);
   });
 
   const handleGroupClick = useLastCallback(() => {
     reportMingramEvent('card_group');
-    openChatByUsername({ username: GROUP_BOT_USERNAME });
+    void openMingramBotApp('group', strings.groupTitle);
   });
 
   const handleAddToGroupClick = useLastCallback((e: React.MouseEvent) => {
     e.stopPropagation();
     reportMingramEvent('card_group_add');
-    openChatByUsername({ username: GROUP_BOT_USERNAME, startGroup: GROUP_BOT_START_PARAM });
+    openAddGroupBot();
   });
 
   const handleToggleCollapse = useLastCallback((e: React.MouseEvent) => {
@@ -159,8 +176,12 @@ const MingramBotsPane = ({ currentUserId, onPaneStateChange }: OwnProps & StateP
       ) : (
         <>
           <div className={styles.card} role="button" tabIndex={0} onClick={handleFortuneClick}>
+            <BotAvatar botId={botIds.fortune} />
             <div className={styles.text}>
-              <div className={styles.title}>{strings.fortuneTitle}</div>
+              <div className={styles.titleRow}>
+                <span className={styles.title}>{strings.fortuneTitle}</span>
+                <span className={styles.badge}>{strings.official}</span>
+              </div>
               <div className={styles.subtitle}>{fortuneSubtitle}</div>
             </div>
             {!state?.apiToken && (
@@ -176,13 +197,20 @@ const MingramBotsPane = ({ currentUserId, onPaneStateChange }: OwnProps & StateP
             />
           </div>
           <div className={styles.card} role="button" tabIndex={0} onClick={handleGroupClick}>
+            <BotAvatar botId={botIds.group} />
             <div className={styles.text}>
-              <div className={styles.title}>{strings.groupTitle}</div>
+              <div className={styles.titleRow}>
+                <span className={styles.title}>{strings.groupTitle}</span>
+                <span className={styles.badge}>{strings.official}</span>
+              </div>
               <div className={styles.subtitle}>{strings.groupSubtitle}</div>
             </div>
-            <Button className={styles.action} size="tiny" pill fluid={false} onClick={handleAddToGroupClick}>
-              {strings.groupAdd}
-            </Button>
+            <Icon
+              name="add-user"
+              className={styles.toggleIcon}
+              ariaLabel="startgroup"
+              onClick={handleAddToGroupClick}
+            />
           </div>
         </>
       )}
@@ -206,6 +234,14 @@ const MingramBotsPane = ({ currentUserId, onPaneStateChange }: OwnProps & StateP
     </div>
   );
 };
+
+const BotAvatar = memo(withGlobal<{ botId?: string }>(
+  (global, { botId }): Complete<{ bot?: ApiUser }> => ({
+    bot: botId ? selectUser(global, botId) : undefined,
+  }),
+)(({ bot }: { botId?: string; bot?: ApiUser }) => (
+  <Avatar className={styles.avatar} peer={bot} size="medium" />
+)));
 
 export default memo(withGlobal<OwnProps>(
   (global): Complete<StateProps> => ({

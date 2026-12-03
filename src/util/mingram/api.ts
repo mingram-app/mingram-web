@@ -1,10 +1,11 @@
-import { getGlobal } from '../../global';
+import { getActions, getGlobal } from '../../global';
 
 import type { ApiChat } from '../../api/types';
 
 import { fetchChatByUsername } from '../../global/actions/api/chats';
 import { selectUser } from '../../global/selectors';
 import { callApi } from '../../api/gramjs';
+import { extractCurrentThemeParams } from '../themeStyle';
 import { getMingramState, updateMingramState } from './store';
 
 export const MINGRAM_API_URL = 'https://api.mingram.app';
@@ -12,6 +13,14 @@ export const MINGRAM_PANEL_URL = 'https://app.mingram.app/';
 export const FORTUNE_BOT_USERNAME = 'minglisibot';
 export const GROUP_BOT_USERNAME = 'wenzhenbazibot';
 export const GROUP_BOT_START_PARAM = 'mingram';
+
+export type MingramBotKind = 'fortune' | 'group';
+
+// Each bot opens its own page of the Mingram panel as a Mini App
+export const MINGRAM_BOTS: Record<MingramBotKind, { username: string; view: string }> = {
+  fortune: { username: FORTUNE_BOT_USERNAME, view: 'fortune' },
+  group: { username: GROUP_BOT_USERNAME, view: 'group' },
+};
 
 const HOUR = 36e5;
 const FORTUNE_TIMEZONE_OFFSET = 8 * HOUR;
@@ -113,4 +122,35 @@ export async function pinMingramBots() {
   }
 
   return skipped;
+}
+
+/** Opens the bot's Mini App inside Mingram. Telegram asks once whether to trust the bot, as for any Mini App */
+export async function openMingramBotApp(kind: MingramBotKind, title: string, tab?: string) {
+  const { username, view } = MINGRAM_BOTS[kind];
+  const chat = await fetchBotChat(username);
+  if (!chat) return;
+
+  const url = `${MINGRAM_PANEL_URL}?view=${view}${tab ? `&tab=${tab}` : ''}`;
+  getActions().requestSimpleWebView({
+    botId: chat.id,
+    url,
+    buttonText: title,
+    theme: extractCurrentThemeParams(),
+  });
+}
+
+export function openMingramBotChat(kind: MingramBotKind) {
+  getActions().openChatByUsername({ username: MINGRAM_BOTS[kind].username });
+}
+
+export function openAddGroupBot() {
+  getActions().openChatByUsername({ username: GROUP_BOT_USERNAME, startGroup: GROUP_BOT_START_PARAM });
+}
+
+export async function resolveMingramBotIds() {
+  const [fortune, group] = await Promise.all([
+    fetchBotChat(FORTUNE_BOT_USERNAME),
+    fetchBotChat(GROUP_BOT_USERNAME),
+  ]);
+  return { fortune: fortune?.id, group: group?.id };
 }
