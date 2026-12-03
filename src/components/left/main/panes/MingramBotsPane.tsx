@@ -4,7 +4,6 @@ import { getActions, withGlobal } from '../../../../global';
 import type { ApiUser } from '../../../../api/types';
 
 import { selectUser } from '../../../../global/selectors';
-
 import buildClassName from '../../../../util/buildClassName';
 import { isChineseLangCode } from '../../../../util/localization/branding';
 import {
@@ -43,7 +42,7 @@ type StateProps = {
 const MAX_STARS = 5;
 
 const STRINGS_ZH = {
-  fortuneTitle: '🔮 命理师',
+  fortuneTitle: '📖 命理师',
   fortuneSubtitle: '今日运势 · 八字排盘',
   fortuneUnlock: '看我的运势',
   fortuneNoChart: '点击免费排八字',
@@ -51,7 +50,7 @@ const STRINGS_ZH = {
   groupTitle: '🛡️ AI 智能群管',
   groupSubtitle: '自动拦截广告骗子 · 群被封帮你找回群员',
   official: '官方',
-  collapsed: '🔮 命理师 · 🛡️ AI 智能群管',
+  collapsed: '📖 命理师 · 🛡️ AI 智能群管',
   collapse: '收起',
   authTitle: '在这里显示你的今日运势？',
   authText: '授权后，命理师 @minglisibot 会收到你的 Telegram 账号 ID 和名字，用来查你保存的八字并显示今日财运。'
@@ -62,7 +61,7 @@ const STRINGS_ZH = {
 };
 
 const STRINGS_EN: typeof STRINGS_ZH = {
-  fortuneTitle: '🔮 Fortune Master',
+  fortuneTitle: '📖 Fortune Master',
   fortuneSubtitle: 'Daily fortune · BaZi chart',
   fortuneUnlock: 'My fortune',
   fortuneNoChart: 'Tap for a free BaZi chart',
@@ -70,7 +69,7 @@ const STRINGS_EN: typeof STRINGS_ZH = {
   groupTitle: '🛡️ AI Group Admin',
   groupSubtitle: 'Blocks spam and scams · recalls members if a group is banned',
   official: 'Official',
-  collapsed: '🔮 Fortune Master · 🛡️ AI Group Admin',
+  collapsed: '📖 Fortune Master · 🛡️ AI Group Admin',
   collapse: 'Collapse',
   authTitle: 'Show your daily fortune here?',
   authText: 'After you authorize, @minglisibot receives your Telegram account ID and name to look up your saved '

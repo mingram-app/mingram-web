@@ -41,18 +41,11 @@
 }
 
 .hubIcon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 2.375rem;
+  height: 2.375rem;
   margin-top: -0.75rem;
   border-radius: 50%;
 
-  font-size: 1.25rem;
-
-  background: var(--color-primary);
   box-shadow: 0 0.125rem 0.5rem var(--color-default-shadow);
 }
 

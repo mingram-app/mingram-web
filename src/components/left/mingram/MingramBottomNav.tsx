@@ -15,6 +15,8 @@ import Icon from '../../common/icons/Icon';
 
 import styles from './MingramBottomNav.module.scss';
 
+import mingramLogoPath from '../../../assets/telegram-logo.svg';
+
 type StateProps = {
   currentUserId?: string;
   contentKey: LeftColumnContent;
@@ -91,7 +93,9 @@ const MingramBottomNav = ({
           )}
           onClick={() => handleClick(item.key)}
         >
-          {item.icon ? <Icon name={item.icon} className={styles.icon} /> : <span className={styles.hubIcon}>🔮</span>}
+          {item.icon
+            ? <Icon name={item.icon} className={styles.icon} />
+            : <img className={styles.hubIcon} src={mingramLogoPath} alt="" />}
           <span className={styles.label}>{isZh ? item.zh : item.en}</span>
         </button>
       ))}

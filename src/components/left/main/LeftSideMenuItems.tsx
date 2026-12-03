@@ -52,6 +52,8 @@ import Toggle from '../../ui/Toggle';
 import AccountMenuItems from './AccountMenuItems';
 import { getMingramPinStrings } from './MingramPinConsent';
 
+import mingramLogoPath from '../../../assets/telegram-logo.svg';
+
 type OwnProps = {
   onSelectSettings: NoneToVoidFunction;
   onSelectContacts: NoneToVoidFunction;
@@ -207,7 +209,7 @@ const LeftSideMenuItems = ({
         </>
       )}
       <MenuItem
-        customIcon={<span className="icon">🔮</span>}
+        customIcon={<img className="icon" src={mingramLogoPath} alt="" width={24} height={24} />}
         onClick={handleSelectMingramHub}
       >
         {getMingramHubMenuLabel(lang.rawCode)}
