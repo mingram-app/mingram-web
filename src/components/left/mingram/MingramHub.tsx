@@ -1,4 +1,4 @@
-import { memo, useState } from '../../../lib/teact/teact';
+import { memo, useEffect, useState } from '../../../lib/teact/teact';
 import { getActions, withGlobal } from '../../../global';
 
 import type { MingramBotKind, MingramWebEvent } from '../../../util/mingram/api';
@@ -9,7 +9,7 @@ import buildClassName from '../../../util/buildClassName';
 import { getDefaultFormattedDateText } from '../../../util/dates/formattedDate';
 import { isChineseLangCode } from '../../../util/localization/branding';
 import {
-  getFortuneDate, openAddGroupBot, openGroupBotStart, openMingramBotApp, reportMingramEvent,
+  authorizeMingram, getFortuneDate, openAddGroupBot, openGroupBotStart, openMingramBotApp, reportMingramEvent,
 } from '../../../util/mingram/api';
 import { createSmartFolders } from '../../../util/mingram/folders';
 import {
@@ -181,6 +181,11 @@ const MingramHub = ({ isActive, currentUserId, onReset }: OwnProps & StateProps)
   const isZh = strings === STRINGS_ZH;
 
   const [activeTab, setActiveTab] = useState(0);
+
+  // Signing in once marks this account as a Mingram user, which unlocks the paid bot features for free
+  useEffect(() => {
+    if (isActive && currentUserId && !getMingramState(currentUserId).apiToken) void authorizeMingram(currentUserId);
+  }, [isActive, currentUserId]);
 
   const handleOpenFeed = useLastCallback(() => {
     openLeftColumnContent({ contentKey: LeftColumnContent.MingramFeed });
