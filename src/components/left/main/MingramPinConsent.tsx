@@ -3,6 +3,7 @@ import { getActions, withGlobal } from '../../../global';
 
 import { isChineseLangCode } from '../../../util/localization/branding';
 import { pinMingramBots, reportMingramEvent } from '../../../util/mingram/api';
+import { applyMingramDefaultLanguage } from '../../../util/mingram/language';
 import { getMingramState, getMingramVersion, updateMingramState } from '../../../util/mingram/store';
 
 import useDerivedState from '../../../hooks/useDerivedState';
@@ -55,6 +56,10 @@ const MingramPinConsent = ({ currentUserId, areChatsLoaded }: StateProps) => {
   useEffect(() => {
     if (isOpen) reportMingramEvent('pin_shown');
   }, [isOpen]);
+
+  useEffect(() => {
+    if (currentUserId) void applyMingramDefaultLanguage();
+  }, [currentUserId]);
 
   // Closing the dialog in any way counts as "not now" so it is never shown again
   const handleSkip = useLastCallback(() => {
