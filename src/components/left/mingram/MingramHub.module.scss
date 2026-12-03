@@ -77,11 +77,14 @@
 
 .keywordInput {
   flex: 1;
+  min-width: 0;
 }
 
 .keywordAdd {
   flex: none;
+  width: auto;
   height: 3.375rem;
+  padding: 0 1.25rem;
 }
 
 .chips {
