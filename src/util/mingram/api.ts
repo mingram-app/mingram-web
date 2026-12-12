@@ -219,3 +219,38 @@ export async function resolveMingramBotIds() {
   ]);
   return { fortune: fortune?.id, group: group?.id };
 }
+
+/**
+ * Translates `text` into `toLang` through the free Mingram backend (Gemini), so translation does not
+ * require Telegram Premium. Authorizes Mingram on demand and retries once after an expired token.
+ * Returns the translation, or `undefined` when unavailable
+ */
+export async function translateTextWithMingram(
+  userId: string, text: string, toLang: string,
+): Promise<string | undefined> {
+  const trimmed = text.trim();
+  if (!trimmed) return undefined;
+
+  function requestTranslation(token: string) {
+    return fetch(`${MINGRAM_API_URL}/api/ai/translate`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, to: toLang }),
+    }).catch(() => undefined);
+  }
+
+  let token = getMingramState(userId).apiToken || await authorizeMingram(userId);
+  if (!token) return undefined;
+
+  let response = await requestTranslation(token);
+  if (response?.status === 401) {
+    updateMingramState(userId, { apiToken: undefined });
+    token = await authorizeMingram(userId);
+    if (!token) return undefined;
+    response = await requestTranslation(token);
+  }
+  if (!response?.ok) return undefined;
+
+  const data = await response.json().catch(() => undefined) as { result?: string } | undefined;
+  return data?.result?.trim() || undefined;
+}

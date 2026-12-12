@@ -4,6 +4,7 @@ import type { ActionReturnType, AiEditorResult, GlobalState } from '../../types'
 import { compareAiTones, getToneCacheKey } from '../../../util/aiComposeTones';
 import { getCurrentTabId } from '../../../util/establishMultitabRole';
 import { callApi } from '../../../api/gramjs';
+import { translateTextWithMingram } from '../../../util/mingram/api';
 import { hasAiEditorContent } from '../../helpers/aiMessageEditor';
 import { addActionHandler, getGlobal, setGlobal } from '../../index';
 import { updateTabState } from '../../reducers/tabs';
@@ -98,6 +99,15 @@ addActionHandler('composeWithAiMessageEditor', async (global, actions, payload):
     response = {
       result: richMessage ? { type: 'rich', richMessage } : undefined,
       error: richResponse?.error,
+    };
+  } else if (translateToLang) {
+    // Free translation through the Mingram backend (Gemini), so it works without Telegram Premium
+    const translated = global.currentUserId
+      ? await translateTextWithMingram(global.currentUserId, modal.content.text.text, translateToLang)
+      : undefined;
+    response = {
+      result: translated ? { type: 'text', text: { text: translated } } : undefined,
+      error: translated ? undefined : 'aiError',
     };
   } else {
     const textResponse = await callApi('composeMessageWithAI', { ...options, text: modal.content.text });
