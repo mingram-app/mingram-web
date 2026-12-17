@@ -25,6 +25,7 @@ import type {
   SendMessageParams,
   TextSummary,
   ThreadId,
+  TranslationTone,
 } from '../../../types';
 import type { MessageKey } from '../../../util/keys/messageKey';
 import type { RequiredGlobalActions } from '../../index';
@@ -68,6 +69,8 @@ import { getMessageKey, isLocalMessageId } from '../../../util/keys/messageKey';
 import { parseTranslationCacheKey } from '../../../util/keys/translationKey';
 import { getTranslationFn, type RegularLangFnParameters } from '../../../util/localization';
 import { formatStarsAsText } from '../../../util/localization/format';
+import { translateTextsWithMingram } from '../../../util/mingram/api';
+import { toMingramLanguage } from '../../../util/mingram/chatTranslation';
 import { debounce, onTickEnd, rafPromise } from '../../../util/schedulers';
 import { getServerTime } from '../../../util/serverTime';
 import { cancelVideoAttachmentProcessing, processVideoAttachment } from '../../../util/videoProcessingQueue';
@@ -3911,6 +3914,12 @@ addActionHandler('translateMessages', (global, actions, payload): ActionReturnTy
   const requestId = generateUniqueId();
   actions.markMessagesTranslationPending({ chatId, messageIds, requestId, toLanguageCode, tone });
 
+  // Telegram translates only for Premium; everyone else translates through the free Mingram backend
+  if (!selectIsCurrentUserPremium(global) && global.currentUserId) {
+    void translateMessagesWithMingram(global.currentUserId, chatId, messageIds, requestId, toLanguageCode, tone);
+    return global;
+  }
+
   const [richMessageIds, textMessageIds] = partition(
     messageIds, (id) => Boolean(selectChatMessage(global, chatId, id)?.content.richMessage),
   );
@@ -3936,6 +3945,36 @@ addActionHandler('translateMessages', (global, actions, payload): ActionReturnTy
 
   return global;
 });
+
+async function translateMessagesWithMingram(
+  userId: string,
+  chatId: string,
+  messageIds: number[],
+  requestId: string,
+  toLanguageCode: string,
+  tone?: TranslationTone,
+) {
+  const global = getGlobal();
+  const texts = messageIds.map((id) => selectChatMessage(global, chatId, id)?.content.text?.text || '');
+  const results = await translateTextsWithMingram(userId, texts, toMingramLanguage(toLanguageCode) || toLanguageCode);
+
+  getActions().apiUpdate(results ? {
+    '@type': 'updateMessageTranslations',
+    requestId,
+    chatId,
+    messageIds,
+    translations: results.map((text) => ({ text: { text } })),
+    toLanguageCode,
+    tone,
+  } : {
+    '@type': 'failedMessageTranslations',
+    requestId,
+    chatId,
+    messageIds,
+    toLanguageCode,
+    tone,
+  });
+}
 
 addActionHandler('summarizeMessage', async (global, actions, payload): Promise<void> => {
   const {

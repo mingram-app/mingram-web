@@ -75,6 +75,8 @@ import buildClassName from '../../util/buildClassName';
 import { isUserId } from '../../util/entities/ids';
 import { areSortedArraysEqual, buildCollectionByKey } from '../../util/iteratees';
 import { isLocalMessageId } from '../../util/keys/messageKey';
+import { getMingramChatTranslation } from '../../util/mingram/chatTranslation';
+import { getMingramVersion } from '../../util/mingram/store';
 import resetScroll from '../../util/resetScroll';
 import { debounce, onTickEnd } from '../../util/schedulers';
 import { getServerTime } from '../../util/serverTime';
@@ -95,6 +97,7 @@ import { preventMessageInputBlur } from './helpers/preventMessageInputBlur';
 
 import useInterval from '../../hooks/schedulers/useInterval';
 import useChatTheme from '../../hooks/useChatTheme';
+import useDerivedState from '../../hooks/useDerivedState';
 import useEffectWithPrevDeps from '../../hooks/useEffectWithPrevDeps';
 import useLang from '../../hooks/useLang';
 import useLastCallback from '../../hooks/useLastCallback';
@@ -544,6 +547,19 @@ const MessageList = ({
     if (!shouldAutoTranslate || !canTranslate) return;
     requestChatTranslation({ chatId, toLanguageCode: translationLanguage });
   }, [shouldAutoTranslate, canTranslate, translationLanguage, chatId]);
+
+  // `getMingramVersion` is a signal: listing it subscribes to Mingram setting changes
+  const mingramTranslationLang = useDerivedState(
+    () => getMingramChatTranslation(currentUserId, chatId)?.myLang,
+    // eslint-disable-next-line react-hooks-static-deps/exhaustive-deps
+    [currentUserId, chatId, getMingramVersion],
+  );
+
+  // Translate the chat into the language set in its Mingram translation settings
+  useEffect(() => {
+    if (!mingramTranslationLang) return;
+    requestChatTranslation({ chatId, toLanguageCode: mingramTranslationLang });
+  }, [mingramTranslationLang, chatId]);
 
   useNativeCopySelectedMessages(isActive, chatId, threadId, type, copyMessagesByIds);
 

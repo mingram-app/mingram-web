@@ -1,5 +1,11 @@
 import { createSignal } from '../signals';
 
+// Languages for automatic translation in one chat: messages show in `myLang`, sent text goes out in `chatLang`
+export type MingramChatTranslation = {
+  myLang: string;
+  chatLang: string;
+};
+
 // Per-account Mingram UI state kept in this browser only. Nothing here is sent to Telegram
 export type MingramAccountState = {
   // `yes` / `no` once the pin consent is answered; `no` is never asked again
@@ -9,6 +15,8 @@ export type MingramAccountState = {
   isMember?: boolean;
   // Session token for api.mingram.app, issued after the user authorizes the fortune teaser
   apiToken?: string;
+  // Chats with automatic translation, by chat ID
+  chatTranslations?: Record<string, MingramChatTranslation>;
   fortune?: {
     date: string;
     isPersonal: boolean;

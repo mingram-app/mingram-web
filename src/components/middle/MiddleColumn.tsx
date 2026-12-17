@@ -96,6 +96,7 @@ import MessageList from './MessageList';
 import MessageSelectToolbar from './MessageSelectToolbar';
 import MiddleHeader from './MiddleHeader';
 import MiddleHeaderPanesIsland from './MiddleHeaderPanesIsland';
+import MingramTranslateModal from './MingramTranslateModal';
 import AudioPlayer from './panes/AudioPlayer';
 import PremiumRequiredPlaceholder from './PremiumRequiredPlaceholder';
 import ReactorListModal from './ReactorListModal.async';
@@ -710,6 +711,7 @@ function MiddleColumn({
                 <PrivacySettingsNoticeModal isOpen={isPrivacySettingsNoticeModalOpen} />
                 <ReactorListModal isOpen={isReactorListModalOpen} />
                 {IS_TRANSLATION_SUPPORTED && <ChatLanguageModal isOpen={isChatLanguageModalOpen} />}
+                <MingramTranslateModal chatId={renderingChatId!} />
               </div>
             </Transition>
           </div>

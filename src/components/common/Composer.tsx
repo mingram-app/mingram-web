@@ -148,9 +148,13 @@ import calcTextLineHeightAndCount from '../../util/element/calcTextLineHeightAnd
 import { isUserId } from '../../util/entities/ids';
 import { fetchBlob } from '../../util/files';
 import focusEditableElement from '../../util/focusEditableElement';
+import { isChineseLangCode } from '../../util/localization/branding';
 import { formatStarsAsIcon } from '../../util/localization/format';
 import { fetch } from '../../util/mediaLoader';
 import { MEMO_EMPTY_ARRAY } from '../../util/memo';
+import { translateTextsWithMingram } from '../../util/mingram/api';
+import { getMingramChatTranslation, getMingramLanguageName } from '../../util/mingram/chatTranslation';
+import { getMingramVersion } from '../../util/mingram/store';
 import { getServerTime } from '../../util/serverTime';
 import stopEvent from '../../util/stopEvent';
 import { getUtf8Length } from '../../util/text/textFormat';
@@ -581,6 +585,16 @@ const Composer = ({
   // Prevent Symbol Menu from closing when calendar is open
   const [isSymbolMenuForced, forceShowSymbolMenu, cancelForceShowSymbolMenu] = useFlag();
   const sendMessageAction = useSendMessageAction(chatId, threadId);
+
+  // Language that sent text is translated into, from the chat's Mingram translation settings.
+  // `getMingramVersion` is a signal: listing it subscribes to setting changes
+  // Blocks a second send while the previous text is still being translated
+  const isMingramTranslatingRef = useRef(false);
+  const mingramSendLang = useDerivedState(
+    () => (isInMessageList && currentUserId ? getMingramChatTranslation(currentUserId, chatId)?.chatLang : undefined),
+    // eslint-disable-next-line react-hooks-static-deps/exhaustive-deps
+    [isInMessageList, currentUserId, chatId, getMingramVersion],
+  );
   const [isInputHasFocus, markInputHasFocus, unmarkInputHasFocus] = useFlag();
   const [isAttachMenuOpen, onAttachMenuOpen, onAttachMenuClose] = useFlag();
   const [
@@ -1616,7 +1630,7 @@ const Composer = ({
   });
 
   const handleSendCore = useLastCallback(
-    (
+    async (
       currentAttachments: ApiAttachment[],
       isSilent = false,
       scheduledAt?: number,
@@ -1693,6 +1707,26 @@ const Composer = ({
 
       if (!validateTextLength(text)) return;
 
+      let textToSend = text;
+      let entitiesToSend = entities;
+      if (mingramSendLang && text && !editingMessage) {
+        if (isMingramTranslatingRef.current) return;
+        isMingramTranslatingRef.current = true;
+        const translated = await translateTextsWithMingram(currentUserId!, [text], mingramSendLang);
+        isMingramTranslatingRef.current = false;
+        if (!translated?.[0]) {
+          showNotification({
+            message: isChineseLangCode(lang.rawCode)
+              ? '自动翻译失败，消息没有发出，请稍后再试'
+              : 'Auto translate failed, the message was not sent. Please try again later',
+          });
+          return;
+        }
+        // Formatting is dropped because entity offsets do not survive translation
+        textToSend = translated[0];
+        entitiesToSend = undefined;
+      }
+
       const messageInput = document.querySelector<HTMLDivElement>(editableInputCssSelector);
 
       const effectId = effect?.id;
@@ -1707,8 +1741,8 @@ const Composer = ({
 
         sendMessage({
           messageList: currentMessageList,
-          text,
-          entities,
+          text: textToSend,
+          entities: entitiesToSend,
           scheduledAt,
           scheduleRepeatPeriod,
           isSilent,
@@ -1782,7 +1816,7 @@ const Composer = ({
       }
     }
 
-    handleSendCore(currentAttachments, isSilent, scheduledAt, scheduleRepeatPeriod, shouldSkipWebPagePreview);
+    await handleSendCore(currentAttachments, isSilent, scheduledAt, scheduleRepeatPeriod, shouldSkipWebPagePreview);
   });
 
   const handleSendWithConfirmation = useLastCallback((
@@ -2528,6 +2562,12 @@ const Composer = ({
           ? lang('ComposerPlaceholderTopic', { topic: replyToTopic.title })
           : lang('ComposerPlaceholderTopicGeneral');
       }
+      if (mingramSendLang) {
+        const languageName = getMingramLanguageName(mingramSendLang);
+        return isChineseLangCode(lang.rawCode)
+          ? `🌏 发送时自动翻译成${languageName}`
+          : `🌏 Sends in ${languageName} (auto translate)`;
+      }
       if (isChannel) {
         return lang(isSilentPosting ? 'ComposerPlaceholderBroadcastSilent' : 'ComposerPlaceholderBroadcast');
       }
@@ -2540,7 +2580,7 @@ const Composer = ({
   }, [
     activeRecording, botKeyboardPlaceholder, chat, inputPlaceholder, isBotKeyboardOpen, isChannel, isComposerBlocked,
     isInStoryViewer, isSilentPosting, lang, replyToTopic, isReplying, threadId, windowWidth, paidMessagesStars,
-    hasSuggestedPost, slowModePlaceholder, stealthMode?.activeUntil, user?.canManageBotForumTopics,
+    hasSuggestedPost, slowModePlaceholder, stealthMode?.activeUntil, user?.canManageBotForumTopics, mingramSendLang,
   ]);
 
   useEffect(() => {

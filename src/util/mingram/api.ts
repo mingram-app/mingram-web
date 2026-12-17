@@ -223,35 +223,51 @@ export async function resolveMingramBotIds() {
 
 /**
  * Translates `text` into `toLang` through the free Mingram backend (Gemini), so translation does not
- * require Telegram Premium. Authorizes Mingram on demand and retries once after an expired token.
- * Returns the translation, or `undefined` when unavailable
+ * require Telegram Premium. Returns the translation, or `undefined` when unavailable
  */
 export async function translateTextWithMingram(
   userId: string, text: string, toLang: string,
 ): Promise<string | undefined> {
-  const trimmed = text.trim();
-  if (!trimmed) return undefined;
+  if (!text.trim()) return undefined;
 
-  function requestTranslation(token: string) {
-    return fetch(`${MINGRAM_API_URL}/api/ai/translate`, {
+  const data = await postWithMingramAuth<{ result?: string }>(userId, '/api/ai/translate', { text, to: toLang });
+  return data?.result?.trim() || undefined;
+}
+
+/**
+ * Translates chat messages into `toLang` in one request through the free Mingram backend.
+ * Returns translations in the order of `texts`, or `undefined` when unavailable
+ */
+export async function translateTextsWithMingram(
+  userId: string, texts: string[], toLang: string,
+): Promise<string[] | undefined> {
+  const data = await postWithMingramAuth<{ results?: string[] }>(
+    userId, '/api/ai/translate-batch', { texts, to: toLang },
+  );
+  return data?.results?.length === texts.length ? data.results : undefined;
+}
+
+// Authorizes Mingram on demand and retries once after an expired token
+async function postWithMingramAuth<T>(userId: string, path: string, body: object): Promise<T | undefined> {
+  function request(token: string) {
+    return fetch(`${MINGRAM_API_URL}${path}`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, to: toLang }),
+      body: JSON.stringify(body),
     }).catch(() => undefined);
   }
 
   let token = getMingramState(userId).apiToken || await authorizeMingram(userId);
   if (!token) return undefined;
 
-  let response = await requestTranslation(token);
+  let response = await request(token);
   if (response?.status === 401) {
     updateMingramState(userId, { apiToken: undefined });
     token = await authorizeMingram(userId);
     if (!token) return undefined;
-    response = await requestTranslation(token);
+    response = await request(token);
   }
   if (!response?.ok) return undefined;
 
-  const data = await response.json().catch(() => undefined) as { result?: string } | undefined;
-  return data?.result?.trim() || undefined;
+  return response.json().catch(() => undefined) as Promise<T | undefined>;
 }

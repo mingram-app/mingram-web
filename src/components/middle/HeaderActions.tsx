@@ -35,7 +35,10 @@ import {
 import { ARE_CALLS_SUPPORTED } from '../../util/browser/windowEnvironment';
 import { isUserId } from '../../util/entities/ids';
 import focusNoScroll from '../../util/focusNoScroll';
+import { getMingramChatTranslation, setMingramTranslateChatId } from '../../util/mingram/chatTranslation';
+import { getMingramVersion } from '../../util/mingram/store';
 
+import useDerivedState from '../../hooks/useDerivedState';
 import useKeyboardShortcutHint from '../../hooks/useKeyboardShortcutHint';
 import useKeyboardShortcuts from '../../hooks/useKeyboardShortcuts';
 import useLang from '../../hooks/useLang';
@@ -86,6 +89,8 @@ interface StateProps {
   doNotTranslate: string[];
   isAccountFrozen?: boolean;
   currentTone?: TranslationTone;
+  currentUserId?: string;
+  canMingramTranslate?: boolean;
 }
 
 const HeaderActions = ({
@@ -118,6 +123,8 @@ const HeaderActions = ({
   doNotTranslate,
   isAccountFrozen,
   currentTone,
+  currentUserId,
+  canMingramTranslate,
   onTopicSearch,
 }: OwnProps & StateProps) => {
   const {
@@ -155,6 +162,17 @@ const HeaderActions = ({
 
   const handleHeaderMenuHide = useLastCallback(() => {
     setMenuAnchor(undefined);
+  });
+
+  // `getMingramVersion` is a signal: listing it subscribes to Mingram setting changes
+  const isMingramTranslating = useDerivedState(
+    () => Boolean(currentUserId && getMingramChatTranslation(currentUserId, chatId)),
+    // eslint-disable-next-line react-hooks-static-deps/exhaustive-deps
+    [currentUserId, chatId, getMingramVersion],
+  );
+
+  const handleMingramTranslateClick = useLastCallback(() => {
+    setMingramTranslateChatId(chatId);
   });
 
   const handleTranslateClick = useLastCallback(() => {
@@ -337,6 +355,18 @@ const HeaderActions = ({
           </MenuItem>
         </DropdownMenu>
       )}
+      {canMingramTranslate && (
+        <Button
+          round
+          ripple={isRightColumnShown}
+          color="translucent"
+          size="smaller"
+          className={isMingramTranslating ? 'active' : undefined}
+          onClick={handleMingramTranslateClick}
+          ariaLabel={lang('AiMessageEditorTranslate')}
+          iconName="language"
+        />
+      )}
       {!isMobile && (
         <>
           {canSearch && (
@@ -506,6 +536,8 @@ export default memo(withGlobal<OwnProps>(
       isAccountFrozen,
       channelMonoforumId,
       currentTone,
+      currentUserId: global.currentUserId,
+      canMingramTranslate: !isChatWithSelf && !canTranslate,
     };
   },
 )(HeaderActions));
