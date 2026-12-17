@@ -29,7 +29,7 @@ const FORTUNE_TIMEZONE_OFFSET = 8 * HOUR;
 
 export type MingramWebEvent = 'card_bazi' | 'card_group' | 'card_group_add'
   | 'pin_shown' | 'pin_yes' | 'pin_no' | 'fortune_auth'
-  | 'hub_bazi' | 'hub_fortune' | 'hub_fortune_vip' | 'hub_console' | 'hub_settings' | 'hub_recall' | 'hub_add_group'
+  | 'hub_bazi' | 'hub_fortune' | 'hub_fortune_vip' | 'hub_console' | 'hub_settings' | 'hub_recall' | 'hub_translate' | 'hub_add_group'
   | 'earn_aff' | 'earn_group' | 'earn_points' | 'earn_master' | 'earn_tasks';
 
 // Sends an anonymous counter: only the event name, no account data

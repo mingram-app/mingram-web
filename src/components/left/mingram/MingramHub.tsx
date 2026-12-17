@@ -52,6 +52,7 @@ type HubAction = {
 const FORTUNE_ACTIONS: HubAction[] = [
   { kind: 'fortune', tab: 'bazi', emoji: '☯️', zh: '八字排盘', en: 'BaZi chart', event: 'hub_bazi' },
   { kind: 'fortune', tab: 'fortune', emoji: '🌤', zh: '今日运势', en: 'Daily fortune', event: 'hub_fortune' },
+  { kind: 'fortune', tab: 'ai', emoji: '🌏', zh: 'AI 翻译', en: 'AI translate', event: 'hub_translate' },
   { kind: 'fortune', tab: 'vip', emoji: '💎', zh: '会员', en: 'Membership', event: 'hub_fortune_vip' },
 ];
 
