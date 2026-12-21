@@ -7,7 +7,9 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.MediaStore;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -32,11 +34,13 @@ public class MainActivity extends Activity {
     private static final String HOME_URL = "https://" + HOME_HOST + "/";
     private static final int FILE_REQUEST = 1;
     private static final int PERMISSION_REQUEST = 2;
+    private static final int STORAGE_REQUEST = 3;
 
     private WebView webView;
     private TextView offlineView;
     private ValueCallback<Uri[]> fileCallback;
     private PermissionRequest pendingPermission;
+    private Intent pendingChooserIntent;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -90,11 +94,34 @@ public class MainActivity extends Activity {
                 if (fileCallback != null) fileCallback.onReceiveValue(null);
                 fileCallback = callback;
                 try {
-                    Intent intent = params.createIntent();
-                    if (params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) {
-                        intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                    boolean isMultiple = params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE;
+                    boolean isMedia = isMediaOnly(params.getAcceptTypes());
+                    Intent intent;
+                    if (isMedia && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        // The system photo picker needs no storage permission and always grants read access
+                        intent = new Intent(MediaStore.ACTION_PICK_IMAGES);
+                        if (isMultiple) {
+                            intent.putExtra(MediaStore.EXTRA_PICK_IMAGES_MAX, MediaStore.getPickImagesMaxLimit());
+                        }
+                    } else {
+                        intent = params.createIntent();
+                        if (isMultiple) intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
                     }
-                    startActivityForResult(intent, FILE_REQUEST);
+                    if (isMedia && Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
+                        && checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE)
+                            != PackageManager.PERMISSION_GRANTED) {
+                        // Some gallery apps return media URIs that only apps with storage access can read
+                        pendingChooserIntent = intent;
+                        requestPermissions(new String[] {Manifest.permission.READ_EXTERNAL_STORAGE}, STORAGE_REQUEST);
+                        return true;
+                    }
+                    try {
+                        startActivityForResult(intent, FILE_REQUEST);
+                    } catch (ActivityNotFoundException e) {
+                        if (!MediaStore.ACTION_PICK_IMAGES.equals(intent.getAction())) throw e;
+                        // No photo picker on this device: use the regular file chooser
+                        startActivityForResult(params.createIntent(), FILE_REQUEST);
+                    }
                 } catch (ActivityNotFoundException e) {
                     fileCallback = null;
                     return false;
@@ -160,6 +187,18 @@ public class MainActivity extends Activity {
         }
     }
 
+    // True when the page asks only for photos and videos
+    private static boolean isMediaOnly(String[] acceptTypes) {
+        boolean hasType = false;
+        for (String type : acceptTypes) {
+            if (type == null || type.trim().isEmpty()) continue;
+            String trimmed = type.trim();
+            if (!trimmed.startsWith("image/") && !trimmed.startsWith("video/")) return false;
+            hasType = true;
+        }
+        return hasType;
+    }
+
     private void handlePermissionRequest(PermissionRequest request) {
         List<String> needed = new ArrayList<>();
         for (String resource : request.getResources()) {
@@ -183,6 +222,19 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode == STORAGE_REQUEST) {
+            // Open the chooser either way: without the permission the system picker may still grant access
+            Intent intent = pendingChooserIntent;
+            pendingChooserIntent = null;
+            if (intent == null || fileCallback == null) return;
+            try {
+                startActivityForResult(intent, FILE_REQUEST);
+            } catch (ActivityNotFoundException e) {
+                fileCallback.onReceiveValue(null);
+                fileCallback = null;
+            }
+            return;
+        }
         if (requestCode != PERMISSION_REQUEST || pendingPermission == null) return;
         boolean isGranted = results.length > 0;
         for (int result : results) isGranted &= result == PackageManager.PERMISSION_GRANTED;
