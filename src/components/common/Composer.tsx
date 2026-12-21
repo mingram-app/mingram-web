@@ -1712,8 +1712,12 @@ const Composer = ({
       if (mingramSendLang && text && !editingMessage) {
         if (isMingramTranslatingRef.current) return;
         isMingramTranslatingRef.current = true;
-        const translated = await translateTextsWithMingram(currentUserId!, [text], mingramSendLang);
-        isMingramTranslatingRef.current = false;
+        let translated: string[] | undefined;
+        try {
+          translated = await translateTextsWithMingram(currentUserId!, [text], mingramSendLang);
+        } finally {
+          isMingramTranslatingRef.current = false;
+        }
         if (!translated?.[0]) {
           showNotification({
             message: isChineseLangCode(lang.rawCode)

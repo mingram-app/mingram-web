@@ -290,7 +290,7 @@ const HeaderActions = ({
 
   return (
     <div className="HeaderActions">
-      {!isForForum && canTranslate && (
+      {!isForForum && canTranslate && !isMingramTranslating && (
         <DropdownMenu
           className="stickers-more-menu with-menu-transitions"
           trigger={MoreMenuButton}
@@ -537,7 +537,7 @@ export default memo(withGlobal<OwnProps>(
       channelMonoforumId,
       currentTone,
       currentUserId: global.currentUserId,
-      canMingramTranslate: !isChatWithSelf && !canTranslate,
+      canMingramTranslate: !isChatWithSelf,
     };
   },
 )(HeaderActions));

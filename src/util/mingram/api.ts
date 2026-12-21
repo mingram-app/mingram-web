@@ -98,11 +98,23 @@ async function fetchBotChat(username: string) {
   return fetchChatByUsername(getGlobal(), username);
 }
 
+const authorizationRequests = new Map<string, Promise<string | undefined>>();
+
 /**
  * Asks Telegram for a Mini App launch of @minglisibot and exchanges its signed `initData`
- * for an api.mingram.app session. Only the Telegram account id and name are shared
+ * for an api.mingram.app session. Only the Telegram account id and name are shared.
+ * Parallel callers, such as several translation batches, share one request
  */
-export async function authorizeMingram(userId: string) {
+export function authorizeMingram(userId: string) {
+  const pending = authorizationRequests.get(userId);
+  if (pending) return pending;
+
+  const request = requestMingramAuthorization(userId).finally(() => authorizationRequests.delete(userId));
+  authorizationRequests.set(userId, request);
+  return request;
+}
+
+async function requestMingramAuthorization(userId: string) {
   const chat = await fetchBotChat(FORTUNE_BOT_USERNAME);
   const bot = chat && selectUser(getGlobal(), chat.id);
   if (!bot) return undefined;
