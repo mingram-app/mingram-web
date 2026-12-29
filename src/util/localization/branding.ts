@@ -42,6 +42,10 @@ export function getMingramPinMenuLabel(langCode?: string) {
   return isChineseLangCode(langCode) ? '置顶命理师和群管' : 'Pin Mingram bots';
 }
 
+export function getMingramUpdateMenuLabel(langCode?: string) {
+  return isChineseLangCode(langCode) ? '检查更新' : 'Check for updates';
+}
+
 export function getMingramHubMenuLabel(langCode?: string) {
   return isChineseLangCode(langCode) ? '命格' : 'Mingram';
 }

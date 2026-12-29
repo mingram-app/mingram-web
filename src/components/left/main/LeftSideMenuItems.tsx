@@ -30,7 +30,7 @@ import { selectSharedSettings } from '../../../global/selectors/sharedState';
 import { IS_MULTIACCOUNT_SUPPORTED, IS_TAURI } from '../../../util/browser/globalEnvironment';
 import { getPromptInstall } from '../../../util/installPrompt';
 import {
-  getMingramAboutLabel, getMingramHubMenuLabel, getMingramPinMenuLabel, MINGRAM_ABOUT_URL,
+  getMingramAboutLabel, getMingramHubMenuLabel, getMingramPinMenuLabel, getMingramUpdateMenuLabel, MINGRAM_ABOUT_URL,
 } from '../../../util/localization/branding';
 import { pinMingramBots } from '../../../util/mingram/api';
 import { updateMingramState } from '../../../util/mingram/store';
@@ -181,6 +181,10 @@ const LeftSideMenuItems = ({
     openSettingsScreen({ screen: SettingsScreens.PasscodeTurnOff });
   });
 
+  const handleCheckAndroidUpdate = useLastCallback(() => {
+    window.MingramNative!.checkUpdate();
+  });
+
   const handlePinMingramBots = useLastCallback(async () => {
     const skipped = await pinMingramBots();
     if (currentUserId) updateMingramState(currentUserId, { pinAnswer: 'yes' });
@@ -305,6 +309,14 @@ const LeftSideMenuItems = ({
             >
               {getMingramPinMenuLabel(lang.rawCode)}
             </MenuItem>
+            {Boolean(window.MingramNative) && (
+              <MenuItem
+                icon="download"
+                onClick={handleCheckAndroidUpdate}
+              >
+                {getMingramUpdateMenuLabel(lang.rawCode)}
+              </MenuItem>
+            )}
             <MenuItem
               icon="help"
               onClick={handleOpenTipsChat}

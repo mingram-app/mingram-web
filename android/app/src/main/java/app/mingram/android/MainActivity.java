@@ -20,6 +20,7 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
@@ -143,7 +144,23 @@ public class MainActivity extends Activity {
             webView.loadUrl(resolveStartUrl(getIntent()));
         }
 
-        if (savedInstanceState == null) new Updater(this).checkInBackground();
+        Updater updater = new Updater(this);
+        webView.addJavascriptInterface(new NativeBridge(updater), "MingramNative");
+        if (savedInstanceState == null) updater.checkInBackground();
+    }
+
+    /** Lets the web menu trigger a manual update check */
+    private static final class NativeBridge {
+        private final Updater updater;
+
+        NativeBridge(Updater updater) {
+            this.updater = updater;
+        }
+
+        @JavascriptInterface
+        public void checkUpdate() {
+            updater.checkNow();
+        }
     }
 
     @Override

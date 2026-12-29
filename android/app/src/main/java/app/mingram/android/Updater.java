@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
+import android.widget.Toast;
 
 import androidx.core.content.FileProvider;
 
@@ -38,19 +39,36 @@ final class Updater {
     }
 
     void checkInBackground() {
+        check(false);
+    }
+
+    /** Manual check from the menu: also tells the user when there is nothing to update. */
+    void checkNow() {
+        check(true);
+    }
+
+    private void check(boolean isManual) {
         new Thread(() -> {
             try {
                 JSONObject android = new JSONObject(new String(fetch(LATEST_URL), "UTF-8")).getJSONObject("android");
                 int code = android.getInt("versionCode");
                 String url = android.getString("url");
-                if (code <= BuildConfig.VERSION_CODE || !url.startsWith(ALLOWED_PREFIX)) return;
+                if (code <= BuildConfig.VERSION_CODE || !url.startsWith(ALLOWED_PREFIX)) {
+                    if (isManual) toast(isZh ? "已是最新版本 " + BuildConfig.VERSION_NAME : "You have the latest version " + BuildConfig.VERSION_NAME);
+                    return;
+                }
                 String version = android.optString("version", "");
                 String sha256 = android.optString("sha256", "");
                 activity.runOnUiThread(() -> askToUpdate(version, url, sha256));
             } catch (Exception ignored) {
                 // No network or no release info: try again on the next launch
+                if (isManual) toast(isZh ? "检查更新失败，请检查网络后重试" : "Could not check for updates, please try again");
             }
         }).start();
+    }
+
+    private void toast(String text) {
+        activity.runOnUiThread(() -> Toast.makeText(activity, text, Toast.LENGTH_LONG).show());
     }
 
     private void askToUpdate(String version, String url, String sha256) {
