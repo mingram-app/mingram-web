@@ -140,12 +140,14 @@ public class MainActivity extends Activity {
             if (url.startsWith("http")) openExternal(Uri.parse(url));
         });
 
+        // Injected objects only appear in pages loaded after this call, so it has to come before `loadUrl`
+        Updater updater = new Updater(this);
+        webView.addJavascriptInterface(new NativeBridge(updater), "MingramNative");
+
         if (savedInstanceState == null || webView.restoreState(savedInstanceState) == null) {
             webView.loadUrl(resolveStartUrl(getIntent()));
         }
 
-        Updater updater = new Updater(this);
-        webView.addJavascriptInterface(new NativeBridge(updater), "MingramNative");
         if (savedInstanceState == null) updater.checkInBackground();
     }
 
