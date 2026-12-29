@@ -70,7 +70,7 @@ import { parseTranslationCacheKey } from '../../../util/keys/translationKey';
 import { getTranslationFn, type RegularLangFnParameters } from '../../../util/localization';
 import { formatStarsAsText } from '../../../util/localization/format';
 import { translateTextsWithMingram } from '../../../util/mingram/api';
-import { toMingramLanguage } from '../../../util/mingram/chatTranslation';
+import { ensureMingramTranslateConsent, toMingramLanguage } from '../../../util/mingram/chatTranslation';
 import { debounce, onTickEnd, rafPromise } from '../../../util/schedulers';
 import { getServerTime } from '../../../util/serverTime';
 import { cancelVideoAttachmentProcessing, processVideoAttachment } from '../../../util/videoProcessingQueue';
@@ -3956,7 +3956,9 @@ async function translateMessagesWithMingram(
 ) {
   const global = getGlobal();
   const texts = messageIds.map((id) => selectChatMessage(global, chatId, id)?.content.text?.text || '');
-  const results = await translateTextsWithMingram(userId, texts, toMingramLanguage(toLanguageCode) || toLanguageCode);
+  const results = ensureMingramTranslateConsent(userId)
+    ? await translateTextsWithMingram(userId, texts, toMingramLanguage(toLanguageCode) || toLanguageCode)
+    : undefined;
 
   getActions().apiUpdate(results ? {
     '@type': 'updateMessageTranslations',

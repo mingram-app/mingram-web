@@ -15,6 +15,8 @@ export type MingramAccountState = {
   isMember?: boolean;
   // Session token for api.mingram.app, issued after the user authorizes the fortune teaser
   apiToken?: string;
+  // Set once the user agrees that message text is sent to the Mingram translation server
+  hasTranslateConsent?: boolean;
   // Chats with automatic translation, by chat ID
   chatTranslations?: Record<string, MingramChatTranslation>;
   fortune?: {

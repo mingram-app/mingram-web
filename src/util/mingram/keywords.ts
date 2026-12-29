@@ -87,6 +87,16 @@ export function setKeywordOptions(userId: string, patch: KeywordOptions) {
   saveKeywordState(userId, patch);
 }
 
+export function clearKeywordState(userId: string) {
+  cache.delete(userId);
+  setKeywordVersion(getKeywordVersion() + 1);
+  try {
+    localStorage.removeItem(STORAGE_PREFIX + userId);
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 export function clearKeywordHits(userId: string) {
   saveKeywordState(userId, { hits: [] });
 }

@@ -2,6 +2,7 @@ import { getActions } from '../../global';
 
 import type { MingramChatTranslation } from './store';
 
+import { isChineseLangCode } from '../localization/branding';
 import { createSignal } from '../signals';
 import { getMingramState, updateMingramState } from './store';
 
@@ -34,6 +35,27 @@ const TRADITIONAL_CODE = /^zh-(hant|tw|hk|mo)/i;
 // Chat whose translation settings are open, if any
 const [getMingramTranslateChatId, setMingramTranslateChatId] = createSignal<string | undefined>(undefined);
 export { getMingramTranslateChatId, setMingramTranslateChatId };
+
+// Whether the translation privacy prompt is open
+const [getIsMingramTranslateConsentOpen, setIsMingramTranslateConsentOpen] = createSignal(false);
+export { getIsMingramTranslateConsentOpen, setIsMingramTranslateConsentOpen };
+
+const PRIVACY_TEXT_ZH = '开启后，要翻译的消息文字会发送到 Mingram 翻译服务器，由 Google Gemini 等 AI 服务翻译'
+  + '（免费服务的内容可能被服务商用于改进模型），不会发送你的登录信息。';
+const PRIVACY_TEXT_EN = 'When on, the text of messages to translate is sent to the Mingram translation server and '
+  + 'translated by AI services such as Google Gemini (free services may use content to improve their models). '
+  + 'Your login information is not sent.';
+
+export function getMingramTranslatePrivacyText(langCode?: string) {
+  return isChineseLangCode(langCode) ? PRIVACY_TEXT_ZH : PRIVACY_TEXT_EN;
+}
+
+// Returns whether message text may be sent for translation; opens the privacy prompt until the user agrees
+export function ensureMingramTranslateConsent(userId: string) {
+  if (getMingramState(userId).hasTranslateConsent) return true;
+  setIsMingramTranslateConsentOpen(true);
+  return false;
+}
 
 export function getMingramChatTranslation(userId: string, chatId: string): MingramChatTranslation | undefined {
   return getMingramState(userId).chatTranslations?.[chatId];

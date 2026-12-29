@@ -7,11 +7,13 @@ import { isChineseLangCode } from '../../util/localization/branding';
 import {
   getMingramChatTranslation,
   getMingramTranslateChatId,
+  getMingramTranslatePrivacyText,
   MINGRAM_TRANSLATION_LANGUAGES,
   setMingramChatTranslation,
   setMingramTranslateChatId,
   toMingramLanguage,
 } from '../../util/mingram/chatTranslation';
+import { getMingramState, getMingramVersion, updateMingramState } from '../../util/mingram/store';
 
 import useDerivedState from '../../hooks/useDerivedState';
 import useLang from '../../hooks/useLang';
@@ -41,6 +43,7 @@ const STRINGS_ZH = {
   myLang: '我的语言（看消息）',
   chatLang: '群里的语言（发消息时翻译成）',
   enable: '开启自动翻译',
+  agreeEnable: '同意并开启',
   save: '保存',
   disable: '关闭自动翻译',
   sameLang: '两种语言一样，不需要翻译',
@@ -53,6 +56,7 @@ const STRINGS_EN = {
   myLang: 'My language (to read)',
   chatLang: 'Chat language (to send)',
   enable: 'Turn on auto translate',
+  agreeEnable: 'Agree and turn on',
   save: 'Save',
   disable: 'Turn off auto translate',
   sameLang: 'Both languages are the same, nothing to translate',
@@ -70,6 +74,12 @@ const MingramTranslateModal = ({
   const openChatId = useDerivedState(getMingramTranslateChatId);
   const isOpen = openChatId === chatId && Boolean(currentUserId);
   const saved = currentUserId ? getMingramChatTranslation(currentUserId, chatId) : undefined;
+  const hasConsent = useDerivedState(
+    () => Boolean(currentUserId && getMingramState(currentUserId).hasTranslateConsent),
+    // `getMingramVersion` is a signal: listing it subscribes to state changes
+    // eslint-disable-next-line react-hooks-static-deps/exhaustive-deps
+    [currentUserId, getMingramVersion],
+  );
 
   const [myLang, setMyLang] = useState(FALLBACK_MY_LANG);
   const [chatLang, setChatLang] = useState(DEFAULT_CHAT_LANG);
@@ -85,6 +95,7 @@ const MingramTranslateModal = ({
   });
 
   const handleSave = useLastCallback(() => {
+    if (!hasConsent) updateMingramState(currentUserId!, { hasTranslateConsent: true });
     setMingramChatTranslation(currentUserId!, chatId, { myLang, chatLang });
     handleClose();
   });
@@ -116,13 +127,14 @@ const MingramTranslateModal = ({
   return (
     <Modal isOpen={isOpen} isSlim hasCloseButton title={strings.title} onClose={handleClose}>
       <p className={styles.hint}>{strings.hint}</p>
+      <p className={styles.hint}>{getMingramTranslatePrivacyText(lang.rawCode)}</p>
       <div className={styles.label}>{strings.myLang}</div>
       {renderLanguages(myLang, setMyLang)}
       <div className={styles.label}>{strings.chatLang}</div>
       {renderLanguages(chatLang, setChatLang)}
       {isSameLang && <p className={styles.hint}>{strings.sameLang}</p>}
       <Button className={styles.button} disabled={isSameLang} onClick={handleSave}>
-        {saved ? strings.save : strings.enable}
+        {!hasConsent ? strings.agreeEnable : saved ? strings.save : strings.enable}
       </Button>
       {saved && (
         <Button className={styles.button} color="translucent" onClick={handleDisable}>

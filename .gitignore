@@ -14,3 +14,6 @@ dev/perf/screenshot*
 
 # Mingram builds dist on Cloudflare Pages
 dist/
+
+# Android signing keystore is restored from a CI secret
+*.jks

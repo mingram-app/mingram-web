@@ -16,6 +16,8 @@ import {
 } from '../../../util/browser/windowEnvironment';
 import * as cacheApi from '../../../util/cacheApi';
 import { getCurrentTabId } from '../../../util/establishMultitabRole';
+import { clearKeywordState } from '../../../util/mingram/keywords';
+import { clearMingramState } from '../../../util/mingram/store';
 import {
   ACCOUNT_SLOT, getAccountsInfo, getAccountSlotUrl, getFirstLoggedInAccountSlot,
 } from '../../../util/multiaccount';
@@ -244,6 +246,12 @@ addActionHandler('signOut', async (global, actions, payload): Promise<void> => {
     await forceWebsync(false);
   } catch (err) {
     // Do nothing
+  }
+
+  // Mingram settings and keyword alerts belong to this account and must not stay in the browser
+  if (global.currentUserId) {
+    clearMingramState(global.currentUserId);
+    clearKeywordState(global.currentUserId);
   }
 
   actions.reset();

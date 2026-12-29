@@ -153,7 +153,11 @@ import { formatStarsAsIcon } from '../../util/localization/format';
 import { fetch } from '../../util/mediaLoader';
 import { MEMO_EMPTY_ARRAY } from '../../util/memo';
 import { translateTextsWithMingram } from '../../util/mingram/api';
-import { getMingramChatTranslation, getMingramLanguageName } from '../../util/mingram/chatTranslation';
+import {
+  ensureMingramTranslateConsent,
+  getMingramChatTranslation,
+  getMingramLanguageName,
+} from '../../util/mingram/chatTranslation';
 import { getMingramVersion } from '../../util/mingram/store';
 import { getServerTime } from '../../util/serverTime';
 import stopEvent from '../../util/stopEvent';
@@ -1710,7 +1714,7 @@ const Composer = ({
       let textToSend = text;
       let entitiesToSend = entities;
       if (mingramSendLang && text && !editingMessage) {
-        if (isMingramTranslatingRef.current) return;
+        if (isMingramTranslatingRef.current || !ensureMingramTranslateConsent(currentUserId!)) return;
         isMingramTranslatingRef.current = true;
         let translated: string[] | undefined;
         try {

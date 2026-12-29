@@ -240,7 +240,7 @@ export async function resolveMingramBotIds() {
 export async function translateTextWithMingram(
   userId: string, text: string, toLang: string,
 ): Promise<string | undefined> {
-  if (!text.trim()) return undefined;
+  if (!text.trim() || !getMingramState(userId).hasTranslateConsent) return undefined;
 
   const data = await postWithMingramAuth<{ result?: string }>(userId, '/api/ai/translate', { text, to: toLang });
   return data?.result?.trim() || undefined;
@@ -253,6 +253,9 @@ export async function translateTextWithMingram(
 export async function translateTextsWithMingram(
   userId: string, texts: string[], toLang: string,
 ): Promise<string[] | undefined> {
+  // Message text leaves the device only after the user agrees to it
+  if (!getMingramState(userId).hasTranslateConsent) return undefined;
+
   const data = await postWithMingramAuth<{ results?: string[] }>(
     userId, '/api/ai/translate-batch', { texts, to: toLang },
   );

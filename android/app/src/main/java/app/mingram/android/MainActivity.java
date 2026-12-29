@@ -200,6 +200,12 @@ public class MainActivity extends Activity {
     }
 
     private void handlePermissionRequest(PermissionRequest request) {
+        // Only the Mingram web client may use the camera and microphone
+        Uri origin = request.getOrigin();
+        if (origin == null || !"https".equals(origin.getScheme()) || !HOME_HOST.equals(origin.getHost())) {
+            request.deny();
+            return;
+        }
         List<String> needed = new ArrayList<>();
         for (String resource : request.getResources()) {
             if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resource)
