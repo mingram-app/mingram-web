@@ -2,11 +2,11 @@
 
 ## `npm ci` fails on a fresh checkout
 
-On the previous `master` lockfile, `npm ci` stopped with "package.json and package-lock.json are in sync" errors (verified: `chokidar@3.6.0`, `glob-parent@5.1.2`, `readdirp@3.6.0` and `picomatch@2.3.2` were missing from the lockfile). Contributors and CI must fall back to `npm install`, which rewrites the lockfile. The lockfile is refreshed together with the `parse5` / `linkedom` bump, but nothing checks that it stays in sync.
+`npm ci` stops with "package.json and package-lock.json are in sync" errors (verified: `chokidar@3.6.0`, `glob-parent@5.1.2`, `readdirp@3.6.0` and `picomatch@2.3.2` are missing from `package-lock.json`). Contributors and CI must fall back to `npm install`, which rewrites the lockfile, and nothing checks that the lockfile stays in sync.
 
-## `npm audit --omit=dev` still reports high `domutils` advisories
+## `npm audit --omit=dev` reports high `parse5` and `domutils` advisories
 
-`domutils` 3.2.2 is pulled in by `linkedom` → `htmlparser2@10` and by `svgtofont` → `cheerio`. No fixed release exists within their declared ranges, so only `npm audit fix --force` (a breaking downgrade of `linkedom`) is offered. Re-check when `htmlparser2` or `linkedom` ships a release depending on `domutils` ≥ 4.1.
+`parse5` 8.0.x, and `domutils` through `linkedom` → `htmlparser2@10` and `svgtofont` → `cheerio`, are reported. Bumping `parse5` to 8.1.1 and `linkedom` to 0.18.15 (verified) makes the Cloudflare Pages build fail: the `lazy-entity-tables` plugin in `vite.config.ts` patches exact source strings inside `node_modules/parse5` and `node_modules/linkedom/node_modules/dom-serializer/node_modules/entities`, and those strings no longer match ("expected one match ... found 0 / found 2"). The versions stay pinned until the plugin is updated together with the bump; no fixed `domutils` release exists within the declared ranges of its dependents.
 
 ## Full `tsc` needs more than the default Node heap
 
