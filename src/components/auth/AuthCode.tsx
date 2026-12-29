@@ -20,7 +20,7 @@ type StateProps = {
   auth: GlobalState['auth'];
 };
 
-const CODE_LENGTH = 5;
+const DEFAULT_CODE_LENGTH = 5;
 
 const AuthCode = ({
   auth,
@@ -31,7 +31,9 @@ const AuthCode = ({
     clearAuthErrorKey,
   } = getActions();
 
-  const { phoneNumber, isCodeViaApp, isLoading, errorKey } = auth;
+  const {
+    phoneNumber, isCodeViaApp, codeLength = DEFAULT_CODE_LENGTH, isLoading, errorKey,
+  } = auth;
 
   const lang = useLang();
   const inputRef = useRef<HTMLInputElement>();
@@ -57,7 +59,7 @@ const AuthCode = ({
     }
 
     const { currentTarget: target } = e;
-    target.value = target.value.replace(/[^\d]+/, '').substr(0, CODE_LENGTH);
+    target.value = target.value.replace(/[^\d]+/, '').substr(0, codeLength);
 
     if (target.value === code) {
       return;
@@ -77,10 +79,10 @@ const AuthCode = ({
       setTrackingDirection(1);
     }
 
-    if (target.value.length === CODE_LENGTH) {
+    if (target.value.length === codeLength) {
       setAuthCode({ code: target.value });
     }
-  }, [errorKey, code, isTracking]);
+  }, [errorKey, code, isTracking, codeLength]);
 
   function handleReturnToAuthPhoneNumber() {
     returnToAuthPhoneNumber();
@@ -91,7 +93,7 @@ const AuthCode = ({
       <div className="auth-form">
         <TrackingMonkey
           code={code}
-          codeLength={CODE_LENGTH}
+          codeLength={codeLength}
           isTracking={isTracking}
           trackingDirection={trackingDirection}
         />
